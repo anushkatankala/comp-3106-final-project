@@ -15,38 +15,74 @@
 
 \section{Background and Objectives}
 
-\textit{[Write here.]}
+Connect 4 is a two-player strategy game in which each move can affect not only
+the current board state, but also the opportunities available several turns
+later. This makes it a suitable setting for evaluating how different AI agents
+plan, respond to opponents, and balance decision quality against computational
+cost.
+
+Our project will look at how different Connect 4 agents perform against one
+another. In particular, we want to find out whether more advanced search
+methods actually lead to better play, and whether the improvement is worth the
+additional time needed to choose a move. We will build several agents, run them
+against one another, and compare their results.
 
 \section{Proposed Artificial Intelligence Methods}
 
 \begin{itemize}
-    \item \textbf{Random baseline:} \textit{[Write here.]}
-    \item \textbf{Rule-based agent:} \textit{[Write here.]}
-    \item \textbf{Minimax agent:} \textit{[Write here.]}
-    \item \textbf{Alpha-beta pruning agent:} \textit{[Write here.]}
-    \item \textbf{Heuristic evaluation function:} \textit{[Describe features.]}
+    \item \textbf{Random agent:} This agent will choose any available column at random. It will act as a basic baseline so we can see whether the other agents are actually making stronger decisions.
+    \item \textbf{Rule-based agent:} This agent will use simple rules. For example, it will take a winning move when one is available, block the opponent if they can win on their next turn, and prefer moves near the centre of the board.
+    \item \textbf{Minimax agent:} This agent will look ahead at possible future moves for both players. It will choose the move that gives it the best outcome assuming that its opponent also makes good decisions. Because it is not practical to search until the end of every game, the agent will only search to a selected depth.
+    \item \textbf{Alpha-beta agent:} This agent will use the same general strategy as minimax, but will skip branches of the search tree that cannot affect the final choice. This should allow it to search more positions in less time.
+    \item \textbf{Heuristic evaluation function:} For positions where a game has not yet been won, the search agents will use a heuristic to estimate which player has the advantage. The heuristic will consider factors such as control of the centre columns, two- and three-in-a-row patterns, possible winning moves, and threats from the opponent.
 \end{itemize}
 
 \section{Task Environment}
 
-\textit{[Write here.]}
+We will use standard Connect 4 rules: the board will have seven columns and six
+rows, discs will fall to the lowest available space in a selected column, and a
+player wins by connecting four discs horizontally, vertically, or diagonally.
+
+All agents will use the same game engine. The engine will handle legal moves,
+updating the board, checking for wins or draws, and displaying the game. This
+will make the comparison fair because every agent will be playing under the
+same rules.
 
 \section{Validation and Analysis Strategy}
 
-\textit{[Write here.]}
+We will evaluate the agents by having them play repeated games against one
+another. Each pair of agents will play 200 games, with each agent going first
+in 100 games. This is important because going first can give a player an
+advantage in Connect 4.
+
+For each game, we will record the winner, whether the game ended in a draw, the
+number of turns, and how long each agent takes to select a move. For minimax
+and alpha-beta, we will also record how many board states were searched. We
+will test tactical board positions as well, such as positions where an agent
+must block an immediate loss or take an immediate win.
+
+The results will show both how often each agent wins and how much computation
+it needs. This will help us compare the strength of each approach with its
+speed.
 
 \section{Novelty}
 
-\textit{[Write here.]}
+This project compares four Connect 4 agents: a random agent, a rule-based
+agent, a minimax agent, and an alpha-beta minimax agent. All agents will be
+tested in the same game environment and under the same tournament conditions.
+Rather than evaluating them only by win rate, we will examine how search depth
+and decision time affect their performance. The program will also display
+information about each selected move, allowing the strategies used by the
+agents to be examined during the demonstration.
 
 \section{Weekly Milestones}
 
 \begin{itemize}
-    \item \textbf{Week of November 9:} \textit{[Write here.]}
-    \item \textbf{Week of November 16:} \textit{[Write here.]}
-    \item \textbf{Week of November 23:} \textit{[Write here.]}
-    \item \textbf{Week of November 30:} \textit{[Write here.]}
-    \item \textbf{Week of December 7:} \textit{[Write here.]}
+    \item \textbf{Week of November 9:} Build and test the Connect 4 board, win detection, and random agent.
+    \item \textbf{Week of November 16:} Build the rule-based agent and create tactical test positions.
+    \item \textbf{Week of November 23:} Implement minimax and the board evaluation heuristic.
+    \item \textbf{Week of November 30:} Add alpha-beta pruning, automate tournaments, and begin collecting results.
+    \item \textbf{Week of December 7:} Complete final experiments, prepare the demo, document the code, and finish the report.
 \end{itemize}
 
 \end{document}
