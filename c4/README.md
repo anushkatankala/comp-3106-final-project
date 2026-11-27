@@ -13,7 +13,7 @@ And 3 interesting methods:
 - `play(col)` which makes a play on the given column for the player whose turn it is.
 - `Game(empty_tile, p1_tile, p2_tile)` the constructor which uses the provided characters in `print_board()`, or the defaults if nothing is specified.
 
-To use the `Game` class outside of the `c4` file, use `from c4 import Game`. See the `engine_test.py` file for an example.
+To use the `Game` class outside of the `c4` package, use `from c4 import Game`. See `play.py` in the project root for an interactive example. Run it from the project root with `python play.py`.
 
 ## To-Do:
 - More testing
