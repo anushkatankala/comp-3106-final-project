@@ -1,3 +1,4 @@
+from copy import deepcopy
 from enum import IntEnum
 
 class MoveResult(IntEnum):
@@ -28,6 +29,19 @@ class Game:
         return MoveResult.INVALID_COLUMN
 
 
+
+    def copy(self):
+        return deepcopy(self)
+
+    def legal_moves(self):
+        if self.over:
+            return []
+
+        moves = []
+        for col in range(7):
+            if self.find_next(col) != MoveResult.COLUMN_FULL:
+                moves.append(col)
+        return moves
 
     def check_win(self, r, c):
         axes = [ [(0, 1), (0, -1)], [(1, 0), (-1, 0)], [(1, 1), (-1, -1)], [(1, -1), (-1, 1)] ]
@@ -64,22 +78,26 @@ class Game:
     def whose_turn(self):
         return self.p1 if (self.turn % 2 == 0) else self.p2
 
-    def play(self, col):
+    def play(self, col, logs=True):
         if(self.over):
-            print("Game is already over.")
+            if logs:
+                print("Game is already over.")
             return MoveResult.GAME_OVER
 
         next_open_space = self.find_next(col)
         if (next_open_space < 0):
-            print("Invalid play.")
+            if logs:
+                print("Invalid play.")
             return next_open_space
         # else:
         self.board[next_open_space][col] = self.turn % 2 + 1
 
         if self.check_win(next_open_space, col):
-            print(self.whose_turn() + " has won.")
+            if logs:
+                print(self.whose_turn() + " has won.")
         elif (self.turn == 41):
-            print("Draw.")
+            if logs:
+                print("Draw.")
             self.over = True
         
         self.turn += 1
