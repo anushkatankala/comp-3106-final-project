@@ -1,5 +1,8 @@
 import random
 
+from .engine import Game
+from .search import search_minimax
+
 
 def random_move(game):
     """Choose a legal column, or return None when no moves are available."""
@@ -36,3 +39,8 @@ def rule_based_move(game):
 
     # play closest to the center
     return moves[0]
+
+
+def minimax_move(game: Game, *, depth: int, heuristic: str = "basic") -> int | None:
+    """Choose a column with minimax, or return None for a finished game."""
+    return search_minimax(game, depth=depth, heuristic=heuristic).move
