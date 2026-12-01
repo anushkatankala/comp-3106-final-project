@@ -1,8 +1,9 @@
+import random
 import unittest
 
 from c4 import Game, MoveResult
-from c4.agents import minimax_move
-from c4.search import SearchStats, search_minimax
+from c4.agents import alpha_beta_move, minimax_move
+from c4.search import SearchStats, search_alpha_beta, search_minimax
 
 DRAW = (
     6, 6, 5, 5, 3, 0, 3, 5, 2, 2, 6, 4, 6, 5, 5, 5, 6, 3, 1, 0, 0,
@@ -141,3 +142,59 @@ class MinimaxTests(unittest.TestCase):
                 search_minimax(game, depth=bad_depth)
         with self.assertRaisesRegex(ValueError, "Unknown heuristic"):
             search_minimax(game, depth=1, heuristic="missing")
+
+
+class AlphaBetaTests(unittest.TestCase):
+    def test_empty_board_depth_two_prunes_without_changing_result(self):
+        game = Game()
+        plain = search_minimax(game, depth=2)
+        pruned = search_alpha_beta(game, depth=2)
+        self.assertEqual((pruned.move, pruned.score), (3, -3))
+        self.assertEqual((plain.move, plain.score), (pruned.move, pruned.score))
+        self.assertEqual(plain.stats, SearchStats(57, 0, 49, 0))
+        self.assertEqual(pruned.stats, SearchStats(21, 0, 13, 6))
+
+    def test_root_cutoff_bound_cannot_replace_a_better_move(self):
+        game = replay([1, 0, 1, 4, 3])
+        # Column 0 returns a bound of -26, but its full value is -39.
+        for search in (search_minimax, search_alpha_beta):
+            with self.subTest(search=search.__name__):
+                result = search(game, depth=2)
+                self.assertEqual((result.move, result.score), (1, -26))
+
+    def test_terminal_and_move_wrapper_match_minimax_contract(self):
+        game = replay(PLAYER_TWO_WIN)
+        before = game.copy()
+        result = search_alpha_beta(game, depth=1)
+        self.assertEqual(result, search_minimax(game, depth=1))
+        self.assertEqual(alpha_beta_move(game, depth=1), result.move)
+        self.assertEqual(vars(game), vars(before))
+        finished = replay(LAST_MOVE_WIN)
+        self.assertEqual(
+            search_alpha_beta(finished, depth=1), search_minimax(finished, depth=1)
+        )
+        self.assertIsNone(alpha_beta_move(finished, depth=1))
+
+    def test_seeded_legal_positions_match_full_search(self):
+        rng = random.Random(3106)
+        fixtures = [DRAW[:-5], LAST_MOVE_WIN[:-4], MUST_BLOCK, PLAYER_TWO_WIN]
+        for length in (3, 4, 7, 8, 11, 12, 15, 16):
+            game = Game()
+            moves = []
+            for _ in range(length):
+                if game.over:
+                    break
+                column = rng.choice(game.legal_moves())
+                moves.append(column)
+                game.play(column, logs=False)
+            if not game.over:
+                fixtures.append(moves)
+
+        for moves in fixtures:
+            game = replay(moves)
+            for depth in (1, 2, 3):
+                with self.subTest(moves=moves, depth=depth):
+                    plain = search_minimax(game, depth=depth)
+                    pruned = search_alpha_beta(game, depth=depth)
+                    self.assertEqual((plain.move, plain.score), (pruned.move, pruned.score))
+                    self.assertLessEqual(pruned.stats.nodes_visited, plain.stats.nodes_visited)

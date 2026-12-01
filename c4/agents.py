@@ -1,7 +1,7 @@
 import random
 
 from .engine import Game
-from .search import search_minimax
+from .search import search_alpha_beta, search_minimax
 
 
 def random_move(game):
@@ -44,3 +44,8 @@ def rule_based_move(game):
 def minimax_move(game: Game, *, depth: int, heuristic: str = "basic") -> int | None:
     """Choose a column with minimax, or return None for a finished game."""
     return search_minimax(game, depth=depth, heuristic=heuristic).move
+
+
+def alpha_beta_move(game: Game, *, depth: int, heuristic: str = "basic") -> int | None:
+    """Choose a column with alpha-beta, or return None for a finished game."""
+    return search_alpha_beta(game, depth=depth, heuristic=heuristic).move

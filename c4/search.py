@@ -1,6 +1,7 @@
 """Depth-limited adversarial search over the Connect Four engine."""
 
 from dataclasses import dataclass
+from math import inf
 
 from .engine import Game, MoveResult
 from .evaluation import COLUMNS, ROWS, evaluate_basic
@@ -37,6 +38,17 @@ def search_minimax(
     A finished game returns no move, with a score for the player indicated by
     the turn count. Searching never applies a move to the input game.
     """
+    return _search(game, depth, heuristic, prune=False)
+
+
+def search_alpha_beta(
+    game: Game, *, depth: int, heuristic: str = "basic"
+) -> SearchResult:
+    """Return the minimax decision while pruning branches that cannot improve it."""
+    return _search(game, depth, heuristic, prune=True)
+
+
+def _search(game: Game, depth: int, heuristic: str, *, prune: bool) -> SearchResult:
     if isinstance(depth, bool) or not isinstance(depth, int):
         raise TypeError("Depth must be an integer")
     if not 1 <= depth <= ROWS * COLUMNS:
@@ -46,10 +58,12 @@ def search_minimax(
 
     evaluate = _EVALUATORS[heuristic]
     root_player = game.current_player
-    nodes_visited = terminal_leaves = heuristic_leaves = 0
+    nodes_visited = terminal_leaves = heuristic_leaves = cutoffs = 0
 
-    def visit(state: Game, remaining: int) -> tuple[int, int | None]:
-        nonlocal nodes_visited, terminal_leaves, heuristic_leaves
+    def visit(
+        state: Game, remaining: int, alpha: float, beta: float
+    ) -> tuple[int, int | None]:
+        nonlocal nodes_visited, terminal_leaves, heuristic_leaves, cutoffs
         nodes_visited += 1
         if state.over:
             terminal_leaves += 1
@@ -62,23 +76,31 @@ def search_minimax(
 
         maximizing = state.current_player == root_player
         legal_moves = set(state.legal_moves())
+        moves = [column for column in MOVE_ORDER if column in legal_moves]
         best_score = None
         best_move = None
-        for column in MOVE_ORDER:
-            if column not in legal_moves:
-                continue
+        for index, column in enumerate(moves):
             child = state.copy()
             if child.play(column, logs=False) != MoveResult.SUCCESS:
                 raise RuntimeError(f"Engine rejected legal column {column}")
-            score, _ = visit(child, remaining - 1)
+            score, _ = visit(child, remaining - 1, alpha, beta)
+            # An equal returned bound does not prove this move ties the incumbent.
             if best_score is None or (score > best_score if maximizing else score < best_score):
                 best_score = score
                 best_move = column
+            if prune:
+                if maximizing:
+                    alpha = max(alpha, best_score)
+                else:
+                    beta = min(beta, best_score)
+                if alpha >= beta and index + 1 < len(moves):
+                    cutoffs += 1
+                    break
 
         if best_score is None:
             raise RuntimeError("An unfinished game has no legal moves")
         return best_score, best_move
 
-    score, move = visit(game, depth)
-    stats = SearchStats(nodes_visited, terminal_leaves, heuristic_leaves, cutoffs=0)
+    score, move = visit(game, depth, -inf, inf)
+    stats = SearchStats(nodes_visited, terminal_leaves, heuristic_leaves, cutoffs)
     return SearchResult(move, score, stats)
