@@ -1,12 +1,12 @@
 import random
 
 
-def random_move(game):
-    """Choose a legal column, or return None when no moves are available."""
+def random_move(game, rng=None):
+    """Choose a legal column using an optional seeded random generator."""
     moves = game.legal_moves()
     if not moves:
         return None
-    return random.choice(moves)
+    return (rng if rng is not None else random).choice(moves)
 
 
 def rule_based_move(game):
