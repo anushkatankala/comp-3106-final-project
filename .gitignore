@@ -4,3 +4,6 @@
 *.out
 *.synctex.gz
 docs/project_context.md
+# Python-generated files
+__pycache__/
+*.pyc

@@ -1,23 +1,48 @@
-# C4
+# Connect Four engine
 
-This currently has just one class, `Game`, which models a connect 4 match. It has 5 interesting fields:
+From the project root, run `python play.py` for a two-player terminal game.
+Enter column numbers 0 through 6. The engine stores six rows of seven cells;
+row 0 is the bottom. Cells contain 0 (empty), 1 (player one), or 2 (player two).
 
-- `p1` and `p2`, the names of the players.
-- `over` a boolean that's true if the game is finished.
-- `winner` a number, 0 when there is no winner, or the number of the winning player.
-- `turn` the number turn that it is, starting at 0.
+```python
+from c4 import Game, MoveResult
 
-And 3 interesting methods:
+game = Game(p1="Alice", p2="Bob")
+result = game.play(3, logs=False)
+assert result == MoveResult.SUCCESS
+game.print_board(blank="_", char1="X", char2="O")
+```
 
-- `print_board()` which is self explanatory.
-- `play(col)` which makes a play on the given column for the player whose turn it is.
-- `Game(empty_tile, p1_tile, p2_tile)` the constructor which uses the provided characters in `print_board()`, or the defaults if nothing is specified.
+`turn` counts successful moves. `over` indicates a completed game and `winner`
+is 0 for no winner or 1/2 for the winning player. `whose_turn()` returns a
+player name based on turn parity; use `winner` to identify the winner after a
+game. `legal_moves()` returns available columns, or an empty list after the
+game ends. `copy()` makes an independent copy for simulation.
 
-To use the `Game` class outside of the `c4` package, use `from c4 import Game`. See `play.py` in the project root for an interactive example. Run it from the project root with `python play.py`.
+`play` returns `SUCCESS`, `COLUMN_FULL`, `INVALID_COLUMN`, or `GAME_OVER` from
+`MoveResult`. Invalid plays do not advance the turn. Its column argument is
+expected to be an integer. `logs=False` suppresses game messages.
 
-## To-Do:
-- More testing
-- Add graphical display
-- Optimize the code (it's rather botched together)
+The baseline agents are in `c4.agents`. The random agent accepts an optional
+random generator to make its choices reproducible:
 
-Maybe try rewriting this in C++? Either as a python library or as a standalone program. Either way, it will improve performance when we need to simulate hundreds of games.
+```python
+import random
+from c4.agents import random_move
+
+rng = random.Random(3106)
+column = random_move(game, rng=rng)
+```
+
+The rule-based agent prefers an immediate win, then a block, then the centre.
+Neither agent applies its chosen move. Both return `None` for a finished game.
+
+Run the standard-library test suite from the project root:
+
+```text
+python -m unittest discover -s tests -v
+```
+
+Minimax, alpha-beta, heuristics, and the tournament framework remain planned.
+Benchmark search before deciding whether optimization or a C++ rewrite is needed;
+a graphical display is a possible future improvement.
