@@ -162,6 +162,13 @@ class AlphaBetaTests(unittest.TestCase):
                 result = search(game, depth=2)
                 self.assertEqual((result.move, result.score), (1, -26))
 
+    def test_threat_evaluation_exposes_a_block_at_depth_one(self):
+        game = replay(HORIZON)
+        for choose in (minimax_move, alpha_beta_move):
+            with self.subTest(choose=choose.__name__):
+                self.assertEqual(choose(game, depth=1, heuristic="basic"), 3)
+                self.assertEqual(choose(game, depth=1, heuristic="threat-aware"), 5)
+
     def test_terminal_and_move_wrapper_match_minimax_contract(self):
         game = replay(PLAYER_TWO_WIN)
         before = game.copy()
@@ -192,9 +199,10 @@ class AlphaBetaTests(unittest.TestCase):
 
         for moves in fixtures:
             game = replay(moves)
-            for depth in (1, 2, 3):
-                with self.subTest(moves=moves, depth=depth):
-                    plain = search_minimax(game, depth=depth)
-                    pruned = search_alpha_beta(game, depth=depth)
-                    self.assertEqual((plain.move, plain.score), (pruned.move, pruned.score))
-                    self.assertLessEqual(pruned.stats.nodes_visited, plain.stats.nodes_visited)
+            for heuristic in ("basic", "threat-aware"):
+                for depth in (1, 2, 3):
+                    with self.subTest(moves=moves, heuristic=heuristic, depth=depth):
+                        plain = search_minimax(game, depth=depth, heuristic=heuristic)
+                        pruned = search_alpha_beta(game, depth=depth, heuristic=heuristic)
+                        self.assertEqual((plain.move, plain.score), (pruned.move, pruned.score))
+                        self.assertLessEqual(pruned.stats.nodes_visited, plain.stats.nodes_visited)

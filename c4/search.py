@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from math import inf
 
 from .engine import Game, MoveResult
-from .evaluation import COLUMNS, ROWS, evaluate_basic
+from .evaluation import COLUMNS, ROWS, evaluate_basic, evaluate_threat_aware
 
 MOVE_ORDER = (3, 2, 4, 1, 5, 0, 6)
 WIN_SCORE = 10_000
-_EVALUATORS = {"basic": evaluate_basic}
+_EVALUATORS = {"basic": evaluate_basic, "threat-aware": evaluate_threat_aware}
 
 
 @dataclass(frozen=True)
