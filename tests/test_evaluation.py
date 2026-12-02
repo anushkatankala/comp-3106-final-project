@@ -27,12 +27,12 @@ class BasicEvaluationTests(unittest.TestCase):
     def test_empty_board_and_bottom_center_disc(self):
         self.assertEqual(evaluate_basic(Game(), 1), 0)
         center = replay([3])
-        # The disc adds one point in each of seven windows plus three for center.
+        # 7 open lines + 3 for the center disc
         self.assertEqual(evaluate_basic(center, 1), 10)
         self.assertEqual(evaluate_basic(center, 2), -10)
 
     def test_mixed_window_does_not_score_for_either_player(self):
-        # Player 1 has two unblocked windows and player 2 has three.
+        # 2 open lines for player 1, 3 for player 2
         self.assertEqual(evaluate_basic(replay([0, 1]), 1), -1)
 
     def test_mirroring_columns_preserves_score(self):
@@ -48,12 +48,14 @@ class ThreatEvaluationTests(unittest.TestCase):
         game = replay([0, 6, 1, 6, 2, 5])
         before = game.copy()
         self.assertEqual(evaluate_basic(game, 1), 18)
+        # 18 basic + 80 for the winning column + 120 for moving next
         self.assertEqual(evaluate_threat_aware(game, 1), 218)
         self.assertEqual(evaluate_threat_aware(game, 2), -218)
         self.assertEqual(vars(game), vars(before))
 
     def test_unsupported_gap_does_not_count_as_immediate_threat(self):
         game = replay([0, 0, 4, 3, 6, 0, 1, 4, 0, 6, 1, 1, 0, 2, 2, 2])
+        # the gap is on row 2, but a disc would land on row 1
         self.assertEqual(game.find_next(3), 1)
         self.assertEqual(game.board[2][0:4], [2, 2, 2, 0])
         self.assertEqual(evaluate_threat_aware(game, 2), evaluate_basic(game, 2))
