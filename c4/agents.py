@@ -42,10 +42,10 @@ def rule_based_move(game):
 
 
 def minimax_move(game: Game, *, depth: int, heuristic: str = "basic") -> int | None:
-    """Choose a column with minimax, or return None for a finished game."""
+    """Pick a move with minimax."""
     return search_minimax(game, depth=depth, heuristic=heuristic).move
 
 
 def alpha_beta_move(game: Game, *, depth: int, heuristic: str = "basic") -> int | None:
-    """Choose a column with alpha-beta, or return None for a finished game."""
+    """Pick a move with alpha-beta."""
     return search_alpha_beta(game, depth=depth, heuristic=heuristic).move

@@ -28,7 +28,7 @@ def replay(moves):
 
 
 def winning_players(board):
-    """Scan complete lines independently of the engine's last-disc check."""
+    """Look for four in a row anywhere on the board."""
     winners = set()
     for row in range(6):
         for column in range(7):
@@ -43,7 +43,7 @@ def winning_players(board):
 
 
 def exact_endgame(board, root_player):
-    """Enumerate remaining moves directly on the board, with no heuristic."""
+    """Play out the last few moves without calling the game engine."""
     def continuations(cells, player):
         for column in range(7):
             for row in range(6):
@@ -156,7 +156,7 @@ class AlphaBetaTests(unittest.TestCase):
 
     def test_root_cutoff_bound_cannot_replace_a_better_move(self):
         game = replay([1, 0, 1, 4, 3])
-        # Column 0 returns a bound of -26, but its full value is -39.
+        # column 0 looks tied at -26 after pruning, but it's really -39
         for search in (search_minimax, search_alpha_beta):
             with self.subTest(search=search.__name__):
                 result = search(game, depth=2)

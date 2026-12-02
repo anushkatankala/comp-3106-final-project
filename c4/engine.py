@@ -45,7 +45,7 @@ class Game:
 
     @property
     def current_player(self) -> int:
-        """Return the player ID by turn parity, even on a finished board."""
+        """Player 1 on even turns, player 2 on odd turns."""
         return self.turn % 2 + 1
 
     def check_win(self, r, c):
