@@ -4,12 +4,12 @@ from .engine import Game
 from .search import search_alpha_beta, search_minimax
 
 
-def random_move(game):
+def random_move(game, rng=None):
     """Choose a legal column, or return None when no moves are available."""
     moves = game.legal_moves()
     if not moves:
         return None
-    return random.choice(moves)
+    return (rng if rng is not None else random).choice(moves)
 
 
 def rule_based_move(game):
