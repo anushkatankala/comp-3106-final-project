@@ -14,6 +14,7 @@ from time import perf_counter_ns
 from c4 import Game, MoveResult
 from c4.evaluation import COLUMNS, ROWS
 from c4.search import search_alpha_beta, search_minimax
+from experiments.positions import load_openings
 
 
 @dataclass(frozen=True)
@@ -98,13 +99,13 @@ def current_revision() -> str:
     return revision.stdout.strip()
 
 # function to run the experiment
-def run_benchmark(depths: list[int], repeats: int) -> list[Measurement]:
+def run_benchmark(depths: list[int], repeats: int, positions=POSITIONS) -> list[Measurement]:
     rows = []
     python_version = platform.python_version()
     revision = current_revision()
 
     # sets up each board
-    for position in POSITIONS:
+    for position in positions:
         game = position.replay()
         legal_moves = game.legal_moves()
         opening = json.dumps(position.moves)
@@ -193,6 +194,7 @@ def main() -> None:
     parser.add_argument("--depths", nargs="+", type=int, default=[1, 2, 3, 4])
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--output", type=Path, default=Path("search-pilot.csv"))
+    parser.add_argument("--openings", type=Path, help="Include the frozen opening set in the comparison")
     args = parser.parse_args()
     if any(not 1 <= depth <= ROWS * COLUMNS for depth in args.depths):
         parser.error(f"depths must be between 1 and {ROWS * COLUMNS}")
@@ -201,10 +203,13 @@ def main() -> None:
     if args.repeats < 1:
         parser.error("repeats must be positive")
 
-    rows = run_benchmark(args.depths, args.repeats)
+    positions = POSITIONS
+    if args.openings is not None:
+        positions += tuple(Position(row.id, row.moves) for row in load_openings(args.openings))
+    rows = run_benchmark(args.depths, args.repeats, positions)
     write_csv(args.output, rows)
     print_summary(rows, args.depths)
-    print(f"Wrote {len(rows)} decisions across {len(POSITIONS)} positions to {args.output}")
+    print(f"Wrote {len(rows)} decisions across {len(positions)} positions to {args.output}")
 
 
 if __name__ == "__main__":

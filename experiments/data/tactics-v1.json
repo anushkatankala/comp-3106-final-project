@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "seed": 3107,
+  "cases": [
+    {
+      "id": "block-1-1",
+      "moves": [
+        1,
+        3,
+        1,
+        2,
+        3,
+        5,
+        2,
+        5,
+        2,
+        6,
+        0,
+        0
+      ],
+      "category": "block",
+      "acceptable": [
+        4
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "win-2-1",
+      "moves": [
+        3,
+        0,
+        4,
+        5,
+        0,
+        5,
+        5,
+        3,
+        2,
+        4,
+        4,
+        3,
+        3
+      ],
+      "category": "win",
+      "acceptable": [
+        2
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "block-2-1",
+      "moves": [
+        2,
+        6,
+        6,
+        0,
+        1,
+        5,
+        5,
+        2,
+        4
+      ],
+      "category": "block",
+      "acceptable": [
+        3
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "win-1-1",
+      "moves": [
+        4,
+        4,
+        0,
+        2,
+        2,
+        5,
+        0,
+        1,
+        5,
+        1,
+        0,
+        1
+      ],
+      "category": "win",
+      "acceptable": [
+        0
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "win-1-2",
+      "moves": [
+        3,
+        1,
+        6,
+        2,
+        6,
+        2,
+        6,
+        1,
+        2,
+        3,
+        4,
+        3
+      ],
+      "category": "win",
+      "acceptable": [
+        5,
+        6
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "win-2-2",
+      "moves": [
+        0,
+        1,
+        6,
+        4,
+        1,
+        5,
+        1,
+        1,
+        6,
+        6,
+        5,
+        3,
+        1,
+        4,
+        5
+      ],
+      "category": "win",
+      "acceptable": [
+        2
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "block-1-2",
+      "moves": [
+        6,
+        6,
+        2,
+        3,
+        4,
+        6,
+        5,
+        1,
+        2,
+        4,
+        2,
+        5,
+        5,
+        6,
+        6,
+        5,
+        0,
+        2
+      ],
+      "category": "block",
+      "acceptable": [
+        3
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "win-2-3",
+      "moves": [
+        4,
+        3,
+        5,
+        2,
+        2,
+        4,
+        5,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      "category": "win",
+      "acceptable": [
+        1
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "block-1-3",
+      "moves": [
+        3,
+        1,
+        0,
+        4,
+        1,
+        3,
+        1,
+        6,
+        3,
+        1,
+        1,
+        4,
+        0,
+        5,
+        4,
+        2
+      ],
+      "category": "block",
+      "acceptable": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "win-2-4",
+      "moves": [
+        1,
+        3,
+        4,
+        2,
+        4,
+        4,
+        0,
+        2,
+        6,
+        2,
+        4
+      ],
+      "category": "win",
+      "acceptable": [
+        2
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "win-2-5",
+      "moves": [
+        6,
+        4,
+        0,
+        1,
+        1,
+        6,
+        6,
+        4,
+        0,
+        2,
+        2,
+        4,
+        5,
+        2,
+        0
+      ],
+      "category": "win",
+      "acceptable": [
+        3,
+        4
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "win-1-3",
+      "moves": [
+        6,
+        6,
+        2,
+        1,
+        6,
+        4,
+        6,
+        0,
+        2,
+        6,
+        6,
+        3,
+        0,
+        0,
+        1,
+        1,
+        1,
+        4,
+        5,
+        4,
+        1,
+        2
+      ],
+      "category": "win",
+      "acceptable": [
+        3
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "block-1-4",
+      "moves": [
+        2,
+        0,
+        6,
+        2,
+        3,
+        4,
+        4,
+        0,
+        5,
+        4,
+        0,
+        6,
+        6,
+        0,
+        1,
+        1
+      ],
+      "category": "block",
+      "acceptable": [
+        3
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "win-2-6",
+      "moves": [
+        1,
+        5,
+        4,
+        4,
+        4,
+        4,
+        2,
+        3,
+        1,
+        0,
+        5,
+        0,
+        6,
+        0,
+        5
+      ],
+      "category": "win",
+      "acceptable": [
+        0
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "win-1-4",
+      "moves": [
+        3,
+        2,
+        5,
+        5,
+        1,
+        3,
+        5,
+        3,
+        3,
+        6,
+        5,
+        1,
+        0,
+        5,
+        0,
+        6,
+        0,
+        3
+      ],
+      "category": "win",
+      "acceptable": [
+        0
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "win-1-5",
+      "moves": [
+        0,
+        4,
+        0,
+        0,
+        3,
+        3,
+        4,
+        2,
+        4,
+        2,
+        6,
+        3,
+        3,
+        6,
+        0,
+        5,
+        0,
+        2
+      ],
+      "category": "win",
+      "acceptable": [
+        5
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "block-1-5",
+      "moves": [
+        6,
+        3,
+        6,
+        3,
+        2,
+        6,
+        2,
+        2,
+        1,
+        2,
+        1,
+        4
+      ],
+      "category": "block",
+      "acceptable": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "win-1-6",
+      "moves": [
+        6,
+        5,
+        3,
+        2,
+        0,
+        4,
+        6,
+        1,
+        5,
+        1,
+        5,
+        2,
+        2,
+        0,
+        3,
+        5,
+        6,
+        5,
+        2,
+        2,
+        0,
+        0
+      ],
+      "category": "win",
+      "acceptable": [
+        4,
+        6
+      ],
+      "explanation": "these drops win immediately"
+    },
+    {
+      "id": "block-1-6",
+      "moves": [
+        4,
+        3,
+        0,
+        0,
+        6,
+        0,
+        2,
+        5,
+        3,
+        6,
+        2,
+        3,
+        3,
+        4
+      ],
+      "category": "block",
+      "acceptable": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "block-2-2",
+      "moves": [
+        1,
+        3,
+        2,
+        2,
+        2,
+        0,
+        2,
+        4,
+        0,
+        1,
+        5,
+        5,
+        2,
+        0,
+        3
+      ],
+      "category": "block",
+      "acceptable": [
+        2
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "block-2-3",
+      "moves": [
+        6,
+        1,
+        0,
+        6,
+        5,
+        5,
+        3
+      ],
+      "category": "block",
+      "acceptable": [
+        4
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "block-2-4",
+      "moves": [
+        1,
+        5,
+        4,
+        1,
+        2,
+        2,
+        6,
+        1,
+        1,
+        4,
+        0,
+        6,
+        5
+      ],
+      "category": "block",
+      "acceptable": [
+        3
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "block-2-5",
+      "moves": [
+        3,
+        5,
+        6,
+        6,
+        4,
+        2,
+        4,
+        4,
+        5,
+        6,
+        6
+      ],
+      "category": "block",
+      "acceptable": [
+        5
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    },
+    {
+      "id": "block-2-6",
+      "moves": [
+        5,
+        5,
+        6,
+        0,
+        3,
+        5,
+        5
+      ],
+      "category": "block",
+      "acceptable": [
+        4
+      ],
+      "explanation": "these drops leave no immediate winning reply"
+    }
+  ]
+}
