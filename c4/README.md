@@ -53,13 +53,7 @@ python -B -m unittest discover -s tests -v
 python -B -m experiments.benchmark_search --depths 1 2 3 4 --repeats 5 --output search-pilot.csv
 ```
 
-The benchmark replays six fixed positions, warms up both modes, and runs each
-algorithm with both heuristics. It checks score and move agreement for every
-pair and writes one CSV record per timed decision. A node visit counts each
-state the recursive search enters, including the root and leaves. A cutoff
-counts a node where search skipped at least one remaining child. Timing covers the
-search call and varies across runs and machines. Here the positions are a
-pilot set for comparing search behavior and testing a few tactical moves.
+The benchmark runs both searches on the same six boards. It checks that the moves and scores match and saves one CSV row per timed decision. `nodes_visited` includes the starting board and every board the search looks at. A cutoff means a position had at least one reply left that the search could skip. The timer covers the search call itself.
 
 ## To-Do:
 - More testing
