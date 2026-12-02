@@ -2,7 +2,7 @@ import unittest
 
 from c4.agents import rule_based_move
 from experiments.positions import Opening
-from experiments.tournament import Agent, Choice, play_game
+from experiments.tournament import Agent, Choice, play_game, schedule
 
 
 class GameRunnerTests(unittest.TestCase):
@@ -31,3 +31,13 @@ class GameRunnerTests(unittest.TestCase):
             return result.winner, [row.move for row in result.decisions]
 
         self.assertEqual(run(), run())
+
+    def test_schedule_swaps_seats_and_shares_random_seed_per_pair(self):
+        opening = Opening("odd", (0, 1, 2, 3, 4))
+        random_agent = Agent("random")
+        agents = [random_agent, Agent("rule-based"), Agent("minimax", 3), Agent("alpha-beta", 3)]
+        games = list(schedule([opening], agents))
+        self.assertEqual(len({game.id for game in games}), 12)
+        for first, second in zip(games[::2], games[1::2]):
+            self.assertEqual((first.first, first.second), (second.second, second.first))
+            self.assertEqual(first.seed_for(random_agent, 10), second.seed_for(random_agent, 10))
