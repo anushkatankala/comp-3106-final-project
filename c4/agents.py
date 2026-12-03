@@ -9,6 +9,8 @@ def random_move(game, rng=None):
     moves = game.legal_moves()
     if not moves:
         return None
+
+    # a seeded rng lets the tournament repeat random choices
     return (rng if rng is not None else random).choice(moves)
 
 
