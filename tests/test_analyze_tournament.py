@@ -9,6 +9,8 @@ from experiments.tournament import Agent, run_tournament
 
 
 class AnalysisTests(unittest.TestCase):
+
+    # check if analyzer can read and summarize a valid run and find duplicate error
     def test_two_identical_searches_split_a_pair_and_corruption_is_detected(self):
         agents = [Agent("minimax", 1), Agent("alpha-beta", 1)]
         with TemporaryDirectory() as directory:

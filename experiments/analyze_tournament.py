@@ -12,22 +12,32 @@ from c4 import MoveResult
 from experiments.positions import load_openings, replay_opening
 from experiments.tournament import Agent, schedule, write_rows
 
-
+# func to read csv and return as list of dicts
 def read_rows(path):
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
-
+# opens a completed run
 def analyze(run_dir: Path) -> list[dict]:
+
+    # reads the run json and saves tournament settings and status
     manifest = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     if manifest["status"] != "complete":
         raise ValueError("Only completed runs can be summarized")
+
+    # checks opening file
     openings_path = run_dir / "openings.json"
     if hashlib.sha256(openings_path.read_bytes()).hexdigest() != manifest["opening_sha256"]:
         raise ValueError("Opening file does not match the run manifest")
+
+    # loads and validates openings
     openings = load_openings(openings_path)[:manifest["limit"]]
+
+    # rebuild expected schedule
     agents = [Agent(row["algorithm"], row["depth"], row["heuristic"]) for row in manifest["agents"]]
     expected = {match.id: match for match in schedule(openings, agents)}
+
+    # read csv files
     games = read_rows(run_dir / "games.csv")
     decisions = read_rows(run_dir / "decisions.csv")
     if len(games) != len(expected) or len(games) != manifest["games"]:
@@ -35,31 +45,43 @@ def analyze(run_dir: Path) -> list[dict]:
     if len(decisions) != manifest["decisions"]:
         raise ValueError("Decision count does not match the manifest")
 
+    # group decisions by game
     by_game = defaultdict(list)
     for decision in decisions:
         by_game[decision["game_id"]].append(decision)
     if set(by_game) != set(expected):
         raise ValueError("Decisions are missing or refer to unknown games")
 
+    # prep counters and timing lists
     counts = defaultdict(Counter)
     timings = defaultdict(list)
     seen = set()
+
+    # check each game against schedule
     for row in games:
         game_id = row["game_id"]
         if game_id in seen or game_id not in expected:
             raise ValueError(f"Duplicate or unknown game: {game_id}")
         seen.add(game_id)
+
+        # look up expected match
         match = expected[game_id]
+
+        # compare saved info
         if (row["seat_1"], row["seat_2"], row["opening_id"], int(row["leg"]), row["matchup"]) != (
             match.first.id, match.second.id, match.opening.id, match.leg, match.matchup,
         ):
             raise ValueError(f"Schedule does not match game: {game_id}")
+
+        # rebuild opening
         game = replay_opening(match.opening.moves)
         if int(row["next_seat"]) != game.current_player:
             raise ValueError(f"Opening turn does not match game: {game_id}")
         seats = {1: match.first.id, 2: match.second.id}
         if len(by_game[game_id]) != int(row["decisions"]):
             raise ValueError(f"Wrong decision count: {game_id}")
+
+        # replay every recorded decision
         for decision in sorted(by_game[game_id], key=lambda item: int(item["ply"])):
             seat = game.current_player
             if (int(decision["ply"]), int(decision["seat"]), decision["agent"]) != (
@@ -72,14 +94,18 @@ def analyze(run_dir: Path) -> list[dict]:
             if elapsed < 0:
                 raise ValueError(f"Negative decision time: {game_id}")
             timings[(match.matchup, seats[seat])].append(elapsed)
+
+        # check winner
         if not game.over or int(row["winner_seat"]) != game.winner or row["winner_agent"] != seats.get(game.winner, ""):
             raise ValueError(f"Recorded winner does not match replay: {game_id}")
 
+        # count wins, losses, and draws
         for seat, agent in seats.items():
             outcome = "draws" if game.winner == 0 else "wins" if game.winner == seat else "losses"
             counts[(match.matchup, agent)][outcome] += 1
             counts[(match.matchup, agent)][f"seat_{seat}_{outcome}"] += 1
 
+    # build a summary row
     summary = []
     for (matchup, agent), outcomes in sorted(counts.items()):
         wins, losses, draws = (outcomes[key] for key in ("wins", "losses", "draws"))
@@ -96,7 +122,7 @@ def analyze(run_dir: Path) -> list[dict]:
         })
     return summary
 
-
+# run analysis from the terminal
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", type=Path, required=True)
