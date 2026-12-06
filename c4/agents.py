@@ -1,12 +1,17 @@
 import random
 
+from .engine import Game
+from .search import search_alpha_beta, search_minimax
 
-def random_move(game):
+
+def random_move(game, rng=None):
     """Choose a legal column, or return None when no moves are available."""
     moves = game.legal_moves()
     if not moves:
         return None
-    return random.choice(moves)
+
+    # a seeded rng lets the tournament repeat random choices
+    return (rng if rng is not None else random).choice(moves)
 
 
 def rule_based_move(game):
@@ -36,3 +41,13 @@ def rule_based_move(game):
 
     # play closest to the center
     return moves[0]
+
+
+def minimax_move(game: Game, *, depth: int, heuristic: str = "basic") -> int | None:
+    """Pick a move with minimax."""
+    return search_minimax(game, depth=depth, heuristic=heuristic).move
+
+
+def alpha_beta_move(game: Game, *, depth: int, heuristic: str = "basic") -> int | None:
+    """Pick a move with alpha-beta."""
+    return search_alpha_beta(game, depth=depth, heuristic=heuristic).move

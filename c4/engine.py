@@ -43,7 +43,13 @@ class Game:
                 moves.append(col)
         return moves
 
+    @property
+    def current_player(self) -> int:
+        """Player 1 on even turns, player 2 on odd turns."""
+        return self.turn % 2 + 1
+
     def check_win(self, r, c):
+        player = self.current_player
         axes = [ [(0, 1), (0, -1)], [(1, 0), (-1, 0)], [(1, 1), (-1, -1)], [(1, -1), (-1, 1)] ]
 
         for axis in axes:
@@ -52,13 +58,13 @@ class Game:
                 for k in [1, 2, 3]:
                     next_row = r + k * dr
                     next_col = c + k * dc
-                    if self.in_range(next_row, next_col) and self.board[next_row][next_col] == self.turn % 2 + 1:
+                    if self.in_range(next_row, next_col) and self.board[next_row][next_col] == player:
                         length += 1
                     else:
                         break
             if length >= 4:
                 self.over = True
-                self.winner = self.turn % 2 + 1
+                self.winner = player
                 return True
 
         return False
@@ -76,7 +82,7 @@ class Game:
         return
     
     def whose_turn(self):
-        return self.p1 if (self.turn % 2 == 0) else self.p2
+        return self.p1 if self.current_player == 1 else self.p2
 
     def play(self, col, logs=True):
         if(self.over):
@@ -90,7 +96,7 @@ class Game:
                 print("Invalid play.")
             return next_open_space
         # else:
-        self.board[next_open_space][col] = self.turn % 2 + 1
+        self.board[next_open_space][col] = self.current_player
 
         if self.check_win(next_open_space, col):
             if logs:
