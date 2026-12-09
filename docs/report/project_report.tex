@@ -203,8 +203,37 @@ and conditions under which the experiments are run.
 
 \section{Results}
 \subsection{Round-Robin Outcomes}
-[Present wins, losses, and draws for the six matchups, with search settings and
-sample sizes. Use the saved tournament summary as the source.]
+The round-robin tournament consisted of 1,200 games across the six agent
+pairings. Each pairing played 200 games from 100 opening positions, with the
+agents swapping player roles for each opening. The minimax and alpha-beta agents
+both used the basic heuristic at depth 3.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\hline
+Matchup & Wins & Losses & Draws \\
+\hline
+Rule-based vs. random & 198 & 1 & 1 \\
+Minimax vs. random & 200 & 0 & 0 \\
+Alpha-beta vs. random & 199 & 1 & 0 \\
+Minimax vs. rule-based & 183 & 12 & 5 \\
+Alpha-beta vs. rule-based & 183 & 12 & 5 \\
+Alpha-beta vs. minimax & 97 & 97 & 6 \\
+\hline
+\end{tabular}
+\caption{Round-robin outcomes from the perspective of the first agent named.}
+\end{table}
+
+Both search agents won most of their games against the random and rule-based
+agents. The rule-based agent also won most of its games against random. In the
+head-to-head matchup between the search agents, each won 97 games and 6 games
+ended in a draw.
+
+Although minimax and alpha-beta had slightly different results against random,
+the random agent used different seeded streams for different matchups. The
+matched search benchmark provides the direct comparison of the two search
+algorithms on identical positions.
 
 \subsection{Search Cost and Pruning}
 [Present matched scores, node visits, and decision times across depths and
