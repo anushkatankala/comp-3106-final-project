@@ -95,7 +95,7 @@ took 14.87 ms versus 1.52 ms for depth 2, about 9.8 times as long. This
 matchup shows a clear time cost and an almost even game result for these
 openings and this heuristic. See the [depth summary](../results/final-depths/summary.csv).
 
-## Tactical results and example
+## Tactical results and examples
 
 The rule-based agent got all 12 immediate wins and all 12 required blocks.
 Each depth-3 search configuration took 9 of 12 immediate wins and blocked
@@ -103,6 +103,52 @@ Each depth-3 search configuration took 9 of 12 immediate wins and blocked
 score is the average probability of choosing an acceptable column uniformly
 from the legal moves, so it does not depend on one set of random draws.
 See the [144 tactical decisions](../results/final-tactics/tactics.csv).
+
+### Successful block: rule-based prevents an immediate loss
+
+In case `block-1-1`, Player 1 (`X`) is the rule-based agent and is about
+to move. Columns are numbered from 0 on the left.
+
+```text
+0123456
+.......
+.......
+.......
+..X....
+OXXX.O.
+XXOO.OO
+```
+
+Player 2 (`O`) could drop in column 4 to complete four along the bottom
+row. Rule-based chose column 4, filling that gap with an `X`. Replaying the
+move confirmed that Player 2 had no immediate winning drop afterward.
+To reconstruct the position, replay
+`1, 3, 1, 2, 3, 5, 2, 5, 2, 6, 0, 0` from an empty board.
+See [case `block-1-1`](../results/final-tactics/tactics.csv).
+
+### Missed block: random loses on the next drop
+
+In round-robin game `random__rule-based__open-001__1`, Player 1 (`X`,
+random) faced this board before drop 9. The position replays from
+`0, 0, 4, 3, 6, 3, 0, 3`, including the opening.
+
+```text
+0123456
+.......
+.......
+.......
+X..O...
+O..O...
+X..OX.X
+```
+
+Trying each legal drop on a copy confirmed that column 3 was the only move
+that would prevent a win on the next turn. Random chose column 4 instead.
+Player 2 (`O`, rule-based) played column 3 on drop 10 and won vertically.
+Replaying column 3 for Player 1 prevented that immediate win.
+See [drops 9 and 10 in the recorded game](../results/final-round-robin/decisions.csv).
+
+### A tactical miss that still forces a win
 
 In case `win-1-2`, Player 1 (`X`) is about to move. The board is shown from
 top to bottom with zero-based column labels:
