@@ -61,3 +61,23 @@ class DemoComparisonTests(unittest.TestCase):
         self.assertIn("depth 3, basic chose column 3", output)
         self.assertIn("depth 3, threat-aware chose column 4", output)
         self.assertIn("Same chosen column: no", output)
+
+
+class DemoReplayTests(unittest.TestCase):
+    def test_replays_the_missed_block_from_the_saved_decisions(self):
+        messages = io.StringIO()
+        with patch("builtins.input", side_effect=["", ""]), redirect_stdout(messages):
+            main(["replay", "--game", "random__rule-based__open-001__1", "--last", "2"])
+        output = messages.getvalue()
+        self.assertIn("Showing recorded drops 9-10", output)
+        self.assertIn("Drop 9: random (Player 1) played column 4", output)
+        self.assertIn("Drop 10: rule-based (Player 2) played column 3", output)
+        self.assertIn("Player 2 wins.", output)
+        self.assertNotIn("Drop 5:", output)
+
+    def test_replays_final_drop_of_saved_draw(self):
+        messages = io.StringIO()
+        with patch("builtins.input", return_value=""), redirect_stdout(messages):
+            main(["replay", "--game", "random__rule-based__open-094__2", "--last", "1"])
+        self.assertIn("legal: [0]", messages.getvalue())
+        self.assertIn("Draw.", messages.getvalue())

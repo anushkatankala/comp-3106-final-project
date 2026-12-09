@@ -1,13 +1,15 @@
-"""Play Connect Four or compare agents live from the terminal."""
+"""Play Connect Four, compare agents live, or replay recorded games."""
 
 import argparse
 from dataclasses import dataclass
+from pathlib import Path
 from random import Random
 from time import perf_counter_ns
 
 from c4 import Game, MoveResult
 from c4.agents import random_move, rule_based_decision
 from c4.search import search_alpha_beta, search_minimax
+from experiments.analyze_tournament import read_rows
 from experiments.positions import OPENINGS, load_openings, replay_opening
 from experiments.tactical_benchmark import TACTICS, load_tactics
 
@@ -16,6 +18,14 @@ SEARCHES = {"minimax": search_minimax, "alpha-beta": search_alpha_beta}
 AGENTS = ("random", "rule-based", *SEARCHES)
 HEURISTICS = ("basic", "threat-aware")
 DEPTHS = (1, 2, 3, 4)
+RESULTS = Path(__file__).resolve().parent / "results"
+RUNS = {
+    "round-robin": "final-round-robin",
+    "heuristics-depth3": "final-heuristics",
+    "heuristics-depth4": "final-heuristics-depth4",
+    "depths": "final-depths",
+}
+DEFAULT_REPLAY = "random__rule-based__open-001__1"
 
 
 class Back(Exception):
@@ -44,6 +54,14 @@ class AgentSettings:
         if self.name == "random" and self.seed is not None:
             return f"random, seed {self.seed}"
         return self.name
+
+
+@dataclass(frozen=True)
+class RecordedDrop:
+    ply: int
+    player: int
+    agent: str
+    column: int
 
 
 def select_position(name="empty", moves=None):
@@ -238,6 +256,66 @@ def compare(position, change, depth, heuristic, other_depth=4):
         print(f"Same chosen column: {'yes' if first.move == second.move else 'no'}")
 
 
+def load_recorded_game(run, game_id):
+    folder = RESULTS / RUNS[run]
+    record = next((row for row in read_rows(folder / "games.csv")
+                   if row["game_id"] == game_id), None)
+    if record is None:
+        raise ValueError(f"Game {game_id!r} was not found in {run}.")
+    openings = {row.id: row for row in load_openings(folder / "openings.json")}
+    opening = openings.get(record["opening_id"])
+    if opening is None:
+        raise ValueError(f"Missing opening for {game_id}.")
+    rows = (row for row in read_rows(folder / "decisions.csv") if row["game_id"] == game_id)
+    drops = tuple(sorted(
+        (RecordedDrop(int(row["ply"]), int(row["seat"]), row["agent"], int(row["move"]))
+         for row in rows), key=lambda drop: drop.ply))
+    seats = (record["seat_1"], record["seat_2"])
+    position = Position(opening.id, opening.moves)
+    game = position.new_game()
+
+    # check the recorded moves and result before showing them to the audience
+    if len(drops) != int(record["decisions"]):
+        raise ValueError(f"Decision count does not match for {game_id}.")
+    for drop in drops:
+        player = game.current_player
+        if (drop.ply != game.turn + 1 or drop.player != player or drop.agent != seats[player - 1]
+                or game.play(drop.column, logs=False) != MoveResult.SUCCESS):
+            raise ValueError(f"Invalid recorded drop {drop.ply} for {game_id}.")
+    if not game.over or game.winner != int(record["winner_seat"]):
+        raise ValueError(f"The replay outcome does not match {game_id}.")
+    return position, seats, drops
+
+
+def replay(run, game_id, last=None):
+    if last is not None and last < 1:
+        raise ValueError("--last must be at least 1.")
+    position, seats, drops = load_recorded_game(run, game_id)
+    game = position.new_game()
+    start = max(0, len(drops) - last) if last is not None else 0
+    # rebuild the first part silently when we only want to see the ending
+    for drop in drops[:start]:
+        game.play(drop.column, logs=False)
+    print(f"Recorded replay: {game_id} | opening: {position.label}")
+    print(f"Player 1 (X): {seats[0]} | Player 2 (O): {seats[1]}")
+    print(f"Showing recorded drops {drops[start].ply}-{drops[-1].ply}.")
+    show_board(game)
+    for drop in drops[start:]:
+        prompt("Press Enter to show the next recorded move (q to go back): ")
+        print(f"Drop {drop.ply}: {drop.agent} (Player {drop.player}) played column {drop.column}.")
+        game.play(drop.column, logs=False)
+        show_board(game)
+    print(outcome(game))
+
+
+def show_summary(run):
+    print(f"Saved tournament summary: {run}")
+    for row in read_rows(RESULTS / RUNS[run] / "summary.csv"):
+        print(f"{row['matchup']} | {row['agent']}: {row['wins']} W / "
+              f"{row['losses']} L / {row['draws']} D in {row['games']} games | "
+              f"median decision {float(row['median_ms']):.2f} ms")
+
+
 def compare_from_menu():
     position = read_position()
     change = pick("Change", ("algorithm", "depth", "heuristic"), "algorithm")
@@ -250,7 +328,7 @@ def compare_from_menu():
 def menu():
     while True:
         try:
-            action = pick("Connect Four demo", ("play", "compare", "positions"), "play")
+            action = pick("Connect Four demo", ("play", "compare", "replay", "summary", "positions"), "play")
         except Back:
             return
         try:
@@ -261,6 +339,15 @@ def menu():
                 play(position, settings, side)
             elif action == "compare":
                 compare_from_menu()
+            elif action == "replay":
+                run = pick("Recorded run", RUNS, "round-robin")
+                hint = f" [{DEFAULT_REPLAY}]" if run == "round-robin" else ""
+                game_id = prompt(f"Recorded game ID{hint}: ")
+                if not game_id and run == "round-robin":
+                    game_id = DEFAULT_REPLAY
+                replay(run, game_id, last=2)
+            elif action == "summary":
+                show_summary(pick("Recorded run", RUNS, "round-robin"))
             else:
                 list_positions()
         except Back:
@@ -293,6 +380,12 @@ def parser_for_demo():
     compare_cmd.add_argument("--depth", type=int, choices=DEPTHS, default=3)
     compare_cmd.add_argument("--other-depth", type=int, choices=DEPTHS, default=4)
     compare_cmd.add_argument("--heuristic", choices=HEURISTICS, default="basic")
+    replay_cmd = commands.add_parser("replay", help="step through a recorded tournament game")
+    replay_cmd.add_argument("--run", choices=RUNS, default="round-robin")
+    replay_cmd.add_argument("--game", required=True, help="game_id from the run's games.csv")
+    replay_cmd.add_argument("--last", type=int, help="show just the last N recorded drops")
+    summary_cmd = commands.add_parser("summary", help="show saved tournament results")
+    summary_cmd.add_argument("--run", choices=RUNS, default="round-robin")
     commands.add_parser("positions", help="list available opening and tactical IDs")
     return parser
 
@@ -307,6 +400,10 @@ def main(argv=None):
         elif args.command == "compare":
             compare(select_position(args.position, args.moves), args.change,
                     args.depth, args.heuristic, args.other_depth)
+        elif args.command == "replay":
+            replay(args.run, args.game, args.last)
+        elif args.command == "summary":
+            show_summary(args.run)
         elif args.command == "positions":
             list_positions()
         else:

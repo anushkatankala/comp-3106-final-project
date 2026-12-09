@@ -91,6 +91,13 @@ python -B -m experiments.benchmark_search --depths 1 2 3 4 --repeats 5 --output 
 
 The benchmark runs both searches on the same six boards. It checks that the moves and scores match and saves one CSV row per timed decision. `nodes_visited` includes the starting board and every board the search looks at. A cutoff means a position had at least one reply left that the search could skip. The timer covers the search call itself.
 
+## Interactive demo
+
+From the repository root, run `python -B demo.py`. You can play against any
+agent, compare searches on the same board, replay tournament games, or view
+the saved summaries. See the [live demo guide](../docs/demo-guide.md) for
+shortcuts and a suggested presentation order.
+
 ## Tournament and evaluation
 
 Run these commands from the repository root. Each run directory must be new.
