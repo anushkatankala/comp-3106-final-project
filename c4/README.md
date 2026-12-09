@@ -16,6 +16,31 @@ Common ways to use it:
 
 To use the `Game` class outside of the `c4` package, use `from c4 import Game`. See `play.py` in the project root for an interactive example. Run it from the project root with `python play.py`.
 
+## Game engine contract
+
+- `board[row][column]` has six rows and seven columns. Row 0 is the
+  bottom, and columns are numbered 0 through 6 from left to right.
+  A cell is 0 when empty, 1 for player 1, or 2 for player 2.
+- Player 1 starts. A successful drop fills the lowest empty cell in its
+  column and increments `turn` once, including on the move that ends
+  the game. `current_player` follows turn parity even after the game ends.
+  `whose_turn()` returns that player's display name. Use `winner` to
+  identify who won.
+- `play(column)` returns `MoveResult.SUCCESS` on a successful drop.
+  During an active game it returns `INVALID_COLUMN` for anything other
+  than integer columns 0 through 6 (booleans are rejected), and
+  `COLUMN_FULL` for an already filled column. Once the game ends,
+  every attempted drop returns `GAME_OVER`. Rejected moves leave the
+  state unchanged. Pass `logs=False` to suppress messages.
+- A line of four or more matching discs ends the game and sets
+  `winner` to that player's ID. A full board with no winner is a draw
+  (`over` is true and `winner` is 0). A win on the last drop still counts
+  as a win. In an unfinished game, `over` is false and `winner` is 0.
+- `legal_moves()` lists columns that can accept a drop, or returns an
+  empty list once the game ends. `copy()` gives you an independent game
+  you can play on. Build positions through `play()` so the board, turn,
+  and outcome stay in sync.
+
 ## Search agents
 
 Use Python 3.10 or newer. Both agents accept a depth and either the `basic`

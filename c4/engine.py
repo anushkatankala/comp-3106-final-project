@@ -21,12 +21,17 @@ class Game:
         return 0 <= row <= 5 and 0 <= col <= 6
 
     def find_next(self, col):
-        if 0 <= col <= 6:
-            for i in range(6):
-                if (self.board[i][col] == 0):
-                    return i
-            return MoveResult.COLUMN_FULL
-        return MoveResult.INVALID_COLUMN
+        # bool counts as int in python, so check it separately
+        # check the type before comparing the column number or indexing the board
+        if isinstance(col, bool) or not isinstance(col, int) or not 0 <= col <= 6:
+            return MoveResult.INVALID_COLUMN
+
+        # start at the bottom and take the first empty row
+        for row in range(6):
+            if self.board[row][col] == 0:
+                return row
+        # we checked all 6 rows and none were empty
+        return MoveResult.COLUMN_FULL
 
 
 
