@@ -2,7 +2,7 @@ import random
 import unittest
 
 from c4 import Game, MoveResult
-from tests.engine_fixtures import DRAW, LAST_MOVE_WIN, replay, winning_players
+from tests.engine_fixtures import DRAW, LAST_MOVE_WIN, replay, snapshot, winning_players
 
 
 # short move sequences that build the boards for the win tests
@@ -12,13 +12,6 @@ FIVE_IN_A_ROW = (0, 0, 1, 1, 3, 3, 4, 4, 2)
 RISING_DIAGONAL = (0, 1, 1, 2, 4, 2, 2, 3, 4, 3, 5, 3, 3)
 # flip the columns to test the diagonal going the other way
 FALLING_DIAGONAL = tuple(6 - column for column in RISING_DIAGONAL)
-
-
-def snapshot(game):
-    # save the old cells so changes to the board wont change what we compare to
-    board = tuple(tuple(row) for row in game.board)
-    # save the turn and result too, a rejected drop should leave those alone
-    return board, game.turn, game.current_player, game.over, game.winner
 
 
 class EngineTests(unittest.TestCase):

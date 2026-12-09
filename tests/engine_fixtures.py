@@ -26,6 +26,13 @@ def replay(moves):
     return game
 
 
+def snapshot(game):
+    # save the old cells so changes to the board wont change what we compare to
+    board = tuple(tuple(row) for row in game.board)
+    # save the turn and result too, a rejected drop should leave those alone
+    return board, game.turn, game.current_player, game.over, game.winner
+
+
 def winning_players(board):
     """Look for four in a row anywhere on the board."""
     # scan the whole board so we can check the engine's last drop result separately
