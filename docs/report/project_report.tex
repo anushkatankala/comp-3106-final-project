@@ -70,8 +70,20 @@ claim with specific differences rather than assuming threat evaluation is new.]
 
 \section{Methods}
 \subsection{Connect 4 Environment}
-[Describe the 6-by-7 board, legal moves, turn order, win and draw conditions,
-and shared game engine.]
+The project uses a standard Connect 4 board with six rows and seven columns.
+Two players take turns dropping one disc into a column. Each disc falls to the
+lowest available position in that column, and a move is legal only if the
+column is not full.
+
+A player wins by connecting four of their discs horizontally, vertically, or
+diagonally. If all 42 spaces are filled without a winning line, the game ends
+in a draw. Once a game ends, no further moves are allowed.
+
+All four agents interact with the same game engine. The engine stores the board
+and current turn, identifies legal moves, applies moves, and detects wins and
+draws. For search-based agents, the engine can also create independent copies
+of a game. This allows an agent to explore possible moves without changing the
+actual game.
 
 \subsection{Agents}
 [Describe the random and rule-based baselines. Explain depth-limited minimax,
