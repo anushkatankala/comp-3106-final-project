@@ -1,0 +1,158 @@
+# Final Connect Four experiments
+
+These experiments follow the [proposal's validation plan](proposal/project_proposal.tex).
+The round robin measures complete games, the matched search benchmark measures
+the cost of pruning, and the tactical benchmark checks immediate decisions.
+
+## Setup and commands
+
+Run these commands from the repository root with Python 3.10 or newer. The
+tournament and tactical scripts require fresh output directories. Use fresh
+paths for earlier results you want to retain, including the search CSVs.
+Run timing experiments one at a time so they do not compete for CPU time.
+
+```powershell
+python -B -m unittest discover -s tests
+New-Item -ItemType Directory -Path results -Force
+python -B -m experiments.benchmark_search --depths 1 2 3 4 --repeats 2 --output results/search-smoke.csv
+
+python -B -m experiments.tournament --depth 3 --seed 3106 --output-dir results/final-round-robin
+python -B -m experiments.analyze_tournament --run-dir results/final-round-robin --output results/final-round-robin/summary.csv
+
+python -B -m experiments.tournament --compare heuristics --depth 3 --seed 3106 --output-dir results/final-heuristics
+python -B -m experiments.analyze_tournament --run-dir results/final-heuristics --output results/final-heuristics/summary.csv
+
+python -B -m experiments.tournament --compare depths --depth 2 --other-depth 4 --heuristic basic --seed 3106 --output-dir results/final-depths
+python -B -m experiments.analyze_tournament --run-dir results/final-depths --output results/final-depths/summary.csv
+
+python -B -m experiments.tactical_benchmark --depth 3 --output-dir results/final-tactics
+python -B -m experiments.benchmark_search --openings experiments/data/openings-v1.json --depths 1 2 3 4 --repeats 5 --output results/final-search.csv
+```
+
+- **Round robin:** four agents, six matchups, 100 openings, and two seats per
+  opening. Expect 1,200 games and 200 games per matchup. Both searches use the
+  basic heuristic at depth 3.
+- **Heuristic comparison:** 200 games of basic vs. threat-aware alpha-beta at
+  depth 3.
+- **Depth comparison:** 200 games of basic alpha-beta at depth 2 vs. depth 4.
+- **Tactics:** 12 immediate-win cases and 12 required blocks, each scored for
+  both baselines and four depth-3 search configurations.
+- **Matched search:** 106 positions (six built-in plus 100 saved openings),
+  four depths, two heuristics, and five repeats. Expect 4,240 matched pairs
+  and 8,480 timed decisions. The benchmark checks move and score agreement
+  and that alpha-beta visits at most as many nodes as minimax.
+
+The analyzer checks the expected schedule and replays saved decisions to verify
+game outcomes. A tournament score rate gives one point for a win and half a
+point for a draw. For the search benchmark, node reduction is
+`(minimax nodes - alpha-beta nodes) / minimax nodes` and times are median elapsed
+milliseconds per decision. Timing repeats are measurements on the same boards.
+
+## Run details and round-robin results
+
+The runs used Python 3.12.6 on Windows 11 at revision
+`749c25c4395c6971c245bf2a9a54e85ac9ce8d25`. The tournament manifests record
+seed 3106 and no tracked source changes. All 57 unit tests passed before
+the runs. The six-board search smoke test completed with 192 timed decisions
+and no move or score mismatches.
+
+The analyzer verified all 1,200 round-robin games. Counts below are wins,
+losses, and draws from the perspective of the agent named first.
+
+| Matchup | Wins | Losses | Draws |
+| --- | ---: | ---: | ---: |
+| Rule-based vs. random | 198 | 1 | 1 |
+| Minimax vs. random | 200 | 0 | 0 |
+| Alpha-beta vs. random | 199 | 1 | 0 |
+| Minimax vs. rule-based | 183 | 12 | 5 |
+| Alpha-beta vs. rule-based | 183 | 12 | 5 |
+| Alpha-beta vs. minimax | 97 | 97 | 6 |
+
+The five-opening pilot correctly showed that the rule-based agent generally
+outplayed random and the depth-3 searches generally outplayed both baselines.
+The full run showed exceptions. In particular, the rule-based agent won 12
+games against each search agent and drew five. The runner derives the random
+stream from the matchup as well as the seed and opening, so random faced
+minimax and alpha-beta with different streams. Use the matched search data to
+compare those two algorithms directly.
+
+Raw games and decisions, the run settings, and the replayed summary are in
+[`results/final-round-robin/`](../results/final-round-robin/).
+
+## Heuristic choice at depth 3
+
+In the 200-game alpha-beta comparison, threat-aware beat basic 104 times,
+lost 88 times, and drew eight times. Its score rate was 54%, and its median
+decision took 9.92 ms compared with 4.93 ms for basic. This is a modest
+playing advantage on the chosen openings at about twice the median
+decision time in this matchup. See the [heuristic summary](../results/final-heuristics/summary.csv).
+
+## Depth 2 versus depth 4
+
+Depth 4 won 94 games, lost 93, and drew 13 against depth 2 with the basic
+heuristic. That's a one-win difference over 200 games. Its median decision
+took 14.87 ms versus 1.52 ms for depth 2, about 9.8 times as long. This
+matchup shows a clear time cost and an almost even game result for these
+openings and this heuristic. See the [depth summary](../results/final-depths/summary.csv).
+
+## Tactical results and example
+
+The rule-based agent got all 12 immediate wins and all 12 required blocks.
+Each depth-3 search configuration took 9 of 12 immediate wins and blocked
+12 of 12 threats. Random scored 18.1% on wins and 32.1% on blocks. Its
+score is the average probability of choosing an acceptable column uniformly
+from the legal moves, so it does not depend on one set of random draws.
+See the [144 tactical decisions](../results/final-tactics/tactics.csv).
+
+In case `win-1-2`, Player 1 (`X`) is about to move. The board is shown from
+top to bottom with zero-based column labels:
+
+```text
+0123456
+.......
+.......
+.......
+..XO..X
+.OOO..X
+.OOXX.X
+```
+
+Column 5 completes the bottom row and column 6 completes a vertical line.
+The search agents selected column 4 instead, leaving both wins available on
+the following turn. I replayed all seven opponent replies. A reply in 5
+leaves 6 open as a win, a reply in 6 leaves 5 open, and the other replies leave
+both. An immediate win and this forced win receive the same terminal score,
+so the center-first move order breaks the tie. The tactical benchmark counts
+column 4 as a miss because it measures whether the agent wins on this drop.
+
+## Matched minimax and alpha-beta search
+
+The [search CSV](../results/final-search.csv) contains 8,480 timed decisions.
+I checked all 4,240 pairs by position, depth, heuristic, and repetition.
+Every pair agreed on the move and score, and alpha-beta never examined more
+nodes. Node counts below are totals across the positions and repetitions
+for each setting. Times are medians per decision.
+
+| Heuristic | Depth | Minimax nodes | Alpha-beta nodes | Fewer nodes | Minimax ms | Alpha-beta ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Basic | 1 | 4,215 | 4,215 | 0.0% | 0.470 | 0.473 |
+| Basic | 2 | 29,820 | 14,620 | 51.0% | 3.612 | 1.589 |
+| Basic | 3 | 207,285 | 61,115 | 70.5% | 25.892 | 6.867 |
+| Basic | 4 | 1,431,570 | 181,770 | 87.3% | 185.869 | 19.391 |
+| Threat-aware | 1 | 4,215 | 4,215 | 0.0% | 0.930 | 0.924 |
+| Threat-aware | 2 | 29,820 | 15,240 | 48.9% | 6.864 | 2.891 |
+| Threat-aware | 3 | 207,285 | 69,410 | 66.5% | 48.926 | 14.493 |
+| Threat-aware | 4 | 1,431,570 | 213,055 | 85.1% | 354.793 | 37.672 |
+
+At depth 1, both searches examined the same number of positions, and their
+times were nearly identical. The measured benefit grew with depth. At depth 4
+with the basic heuristic, alpha-beta visited about one eighth as many nodes
+and reduced median decision time from 185.9 ms to 19.4 ms. Threat-aware
+evaluations took longer on the same depth settings. For plain minimax the
+node totals were the same across heuristics, which helps separate the extra
+evaluation cost from differences in how much of the tree gets searched.
+
+These results apply to the saved boards, move order, search depths, and
+heuristic weights used here. Swapping roles helps control for opening
+advantage, but the two games from one opening are related. Timing values
+describe this run and can change with hardware and system load.

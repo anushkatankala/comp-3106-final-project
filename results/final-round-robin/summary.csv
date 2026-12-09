@@ -1,0 +1,13 @@
+matchup,agent,games,wins,losses,draws,win_rate,score_rate,seat_1_wins,seat_1_losses,seat_1_draws,seat_2_wins,seat_2_losses,seat_2_draws,timed_decisions,median_ms
+alpha-beta-basic-d3__minimax-basic-d3,alpha-beta-basic-d3,200,97,97,6,0.485,0.5,53,44,3,44,53,3,2069,4.6718
+alpha-beta-basic-d3__minimax-basic-d3,minimax-basic-d3,200,97,97,6,0.485,0.5,53,44,3,44,53,3,2069,16.4648
+alpha-beta-basic-d3__random,alpha-beta-basic-d3,200,199,1,0,0.995,0.995,99,1,0,100,0,0,1073,4.7523
+alpha-beta-basic-d3__random,random,200,1,199,0,0.005,0.005,0,100,0,1,99,0,974,0.0069
+alpha-beta-basic-d3__rule-based,alpha-beta-basic-d3,200,183,12,5,0.915,0.9275,91,5,4,92,7,1,1678,6.61705
+alpha-beta-basic-d3__rule-based,rule-based,200,12,183,5,0.06,0.0725,7,92,1,5,91,4,1594,0.0825
+minimax-basic-d3__random,minimax-basic-d3,200,200,0,0,1.0,1.0,100,0,0,100,0,0,1087,17.9308
+minimax-basic-d3__random,random,200,0,200,0,0.0,0.0,0,100,0,0,100,0,987,0.0087
+minimax-basic-d3__rule-based,minimax-basic-d3,200,183,12,5,0.915,0.9275,91,5,4,92,7,1,1678,18.46385
+minimax-basic-d3__rule-based,rule-based,200,12,183,5,0.06,0.0725,7,92,1,5,91,4,1594,0.0819
+random__rule-based,random,200,1,198,1,0.005,0.0075,0,100,0,1,98,1,903,0.0049
+random__rule-based,rule-based,200,198,1,1,0.99,0.9925,98,1,1,100,0,0,1001,0.0506

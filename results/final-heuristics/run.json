@@ -1,0 +1,27 @@
+{
+  "status": "complete",
+  "seed": 3106,
+  "limit": null,
+  "revision": "749c25c",
+  "tracked_changes": false,
+  "python": "3.12.6",
+  "machine": "Windows-11-10.0.26300-SP0",
+  "opening_sha256": "15f1e9d51784f734b673da9ff21e6742cdc2d5998a283fee06f15ca891300292",
+  "agents": [
+    {
+      "id": "alpha-beta-basic-d3",
+      "algorithm": "alpha-beta",
+      "depth": 3,
+      "heuristic": "basic"
+    },
+    {
+      "id": "alpha-beta-threat-aware-d3",
+      "algorithm": "alpha-beta",
+      "depth": 3,
+      "heuristic": "threat-aware"
+    }
+  ],
+  "expected_games": 200,
+  "games": 200,
+  "decisions": 4545
+}
