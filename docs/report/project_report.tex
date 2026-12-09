@@ -45,8 +45,23 @@ methods. It also examines how search depth, alpha-beta pruning, and board
 evaluation affect playing performance and computational cost.
 
 \subsection{Objectives and Research Questions}
-[State the project objectives and the questions about search depth, alpha-beta
-pruning, and basic versus threat-aware evaluation.]
+The objective of this project is to compare four Connect 4 agents: a random
+agent, a rule-based agent, a minimax agent, and a minimax agent using alpha-beta
+pruning. All four agents use the same game engine, allowing their decisions and
+performance to be evaluated in a shared environment.
+
+The project investigates the following questions:
+\begin{enumerate}
+    \item How do the four agents compare in games played from the selected opening positions?
+    \item How does alpha-beta pruning affect the number of positions examined and the time needed to choose a move, compared with minimax under the same search conditions?
+    \item How do the basic and threat-aware heuristics compare in playing performance and decision time at depth 3?
+    \item How do depth 2 and depth 4 compare in playing performance and decision time when using alpha-beta search with the basic heuristic?
+    \item How often do the agents take an immediate win or make a required block in the selected tactical positions?
+\end{enumerate}
+
+We address these questions using a round-robin tournament, matched search
+measurements, direct comparisons of heuristic and depth settings, and tactical
+positions.
 
 \subsection{Related Work and Project Contribution}
 [Discuss and cite relevant peer-reviewed prior work. Explain the relationship
