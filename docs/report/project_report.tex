@@ -279,9 +279,30 @@ played from each opening are related, and the timing measurements reflect the
 machine and conditions used for the saved runs.
 
 \subsection{Tactical and Qualitative Results}
-[Report immediate-win and required-block results. Show and explain concrete
-successful and unsuccessful decisions, including the scoring rule used for
-the tactical benchmark.]
+The agents were evaluated on 24 tactical positions: 12 containing an immediate
+winning move and 12 requiring a block. A decision counted as successful if the
+agent chose one of the acceptable columns for the position.
+
+The rule-based agent selected an immediate win in all 12 winning positions and
+made a successful block in all 12 blocking positions. Each depth-3 search
+configuration---minimax and alpha-beta with either heuristic---selected an
+immediate win in 9 of 12 winning positions and made a successful block in all
+12 blocking positions. For the random agent, the average probability of choosing
+an acceptable move was 18.1\% on winning positions and 32.1\% on blocking
+positions.
+
+One winning position illustrates why the search agents did not always select an
+immediate win. In case \texttt{win-1-2}, player 1 could win immediately by
+playing column 5 or 6. The search agents instead selected column 4, which left
+two winning opportunities. The opponent could block one, but the other remained
+available on the following turn.
+
+The tactical benchmark counted column 4 as a miss because it measured whether
+the agent won on the current move. In the search, an immediate win and a later
+forced win received the same terminal score. The fixed centre-first move order
+therefore allowed the agent to select the later win. This example shows the
+distinction between finding a winning continuation and satisfying the
+benchmark's immediate-win criterion.
 
 \section{Discussion}
 \subsection{Interpretation and Implications}
