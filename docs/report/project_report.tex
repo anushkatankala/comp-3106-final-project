@@ -258,8 +258,25 @@ repetitions used the same positions, so they should not be treated as five
 independent sets of boards.
 
 \subsection{Heuristic and Depth Comparisons}
-[Present the saved 200-game heuristic comparison and 200-game depth comparison,
-including outcomes and decision times.]
+The heuristic comparison matched alpha-beta using the basic heuristic against
+alpha-beta using the threat-aware heuristic. Both agents searched to depth 3
+and played 200 games from 100 openings, swapping player roles for each opening.
+The threat-aware agent won 104 games, lost 88, and drew 8, giving it a score
+rate of 54\%, where a win counts as one point and a draw as half a point.
+
+In this matchup, the threat-aware agent's median decision time was 9.92 ms,
+compared with 4.93 ms for the basic agent. On these openings, the threat-aware
+agent had a higher score rate, while its median decision took approximately
+twice as long.
+
+The depth comparison matched alpha-beta using the basic heuristic at depth 2
+against the same method at depth 4. Across 200 games, the depth-4 agent won 94,
+lost 93, and drew 13, giving it a score rate of 50.25\%. Median decision time
+was 14.87 ms at depth 4 and 1.52 ms at depth 2.
+
+These results describe the selected openings and configurations. The two games
+played from each opening are related, and the timing measurements reflect the
+machine and conditions used for the saved runs.
 
 \subsection{Tactical and Qualitative Results}
 [Report immediate-win and required-block results. Show and explain concrete
