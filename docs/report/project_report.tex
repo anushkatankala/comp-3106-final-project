@@ -86,8 +86,29 @@ of a game. This allows an agent to explore possible moves without changing the
 actual game.
 
 \subsection{Agents}
-[Describe the random and rule-based baselines. Explain depth-limited minimax,
-the opponent assumption, alpha-beta pruning, terminal scores, and move order.]
+The project implements four agents that select moves using the shared game engine.
+
+The \textbf{random agent} selects uniformly from the available legal columns. It
+provides a baseline for evaluating agents that use information about the board.
+
+The \textbf{rule-based agent} follows a fixed set of priorities. It first checks
+whether it can win immediately. If no winning move is available, it checks
+whether the opponent has an immediate winning move and attempts to block it.
+Otherwise, it chooses the legal column closest to the centre. When multiple
+columns satisfy the same priority, it checks them in a fixed centre-first order.
+
+The \textbf{minimax agent} searches possible sequences of moves up to a specified
+depth. It assumes that it will choose moves that maximize its score and that its
+opponent will choose moves that minimize that score. If the game ends within the
+search, the outcome is assigned a score for a win, loss, or draw. If the search
+reaches its depth limit while the game is still in progress, a heuristic
+evaluates the resulting board.
+
+The \textbf{alpha-beta agent} performs the same minimax search while keeping track
+of bounds on the best outcomes available to each player. These bounds allow it
+to skip branches that cannot affect the final decision. Both search agents use
+the same move order, terminal scores, and choice of heuristic, allowing their
+decisions and computational costs to be compared under matched conditions.
 
 \subsection{Heuristic Evaluation}
 [Explain centre control and four-cell windows in the basic heuristic. Describe
