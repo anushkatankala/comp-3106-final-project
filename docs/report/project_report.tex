@@ -64,9 +64,36 @@ measurements, direct comparisons of heuristic and depth settings, and tactical
 positions.
 
 \subsection{Related Work and Project Contribution}
-[Discuss and cite relevant peer-reviewed prior work. Explain the relationship
-between that work and this project's particular comparison. Support the novelty
-claim with specific differences rather than assuming threat evaluation is new.]
+Game-tree search has been studied extensively as a method for selecting moves in
+two-player games. Knuth and Moore analyzed alpha-beta pruning and established
+its correctness as a way to reduce the work needed to search a game tree~\cite{knuth1975}.
+Campbell and Marsland later compared minimax search algorithms empirically,
+examining how search performance relates to properties such as the order in
+which moves are considered~\cite{campbell1983}. These studies motivate our
+comparison of minimax and alpha-beta under the same search conditions.
+
+Prior work has also used Connect 4 to study game-playing methods. Rivest
+compared a min/max approximation method with alpha-beta minimax in Connect 4
+and considered both search effort and computational cost~\cite{rivest1987}.
+This is relevant to our project because it illustrates that reducing the amount
+of search does not necessarily reduce decision time by the same proportion when
+methods have different computational overhead.
+
+More recent work by Bj\"ornsson, J\'onsson, and J\'onsson studied self-play
+training for AlphaZero-style agents in Connect 4 and Breakthrough. Their
+evaluation used saved Connect 4 opening positions and games in both player
+roles~\cite{bjornsson2023}. While their work focuses on learned agents, it
+provides a precedent for evaluating game-playing methods from shared starting
+positions with player roles exchanged.
+
+Our project focuses on a smaller set of interpretable agents and compares their
+behaviour in a common Connect 4 environment. In addition to comparing minimax
+with alpha-beta pruning, we compare a basic board heuristic with a threat-aware
+heuristic, examine selected search depths, and assess immediate winning and
+blocking decisions on tactical positions. The contribution is the combined
+experimental comparison of these choices and their playing and computational
+trade-offs on the selected positions. This does not establish that threat
+evaluation, paired openings, or the search methods themselves are new.
 
 \section{Methods}
 \subsection{Connect 4 Environment}
@@ -209,8 +236,23 @@ main limitations of those conclusions.]
 \section*{Implementation}
 \url{https://github.com/anushkatankala/comp-3106-final-project}
 
-\section*{References}
-[Add the sources cited in the report in a consistent citation style. Include
-relevant peer-reviewed work and verify bibliographic details.]
+\begin{thebibliography}{9}
+\bibitem{knuth1975} D. E. Knuth and R. W. Moore, ``An analysis of alpha-beta
+pruning,'' \emph{Artificial Intelligence}, vol. 6, no. 4, pp. 293--326, 1975.
+\url{https://doi.org/10.1016/0004-3702(75)90019-3}
+
+\bibitem{campbell1983} M. S. Campbell and T. A. Marsland, ``A comparison of
+minimax tree search algorithms,'' \emph{Artificial Intelligence}, vol. 20,
+no. 4, pp. 347--367, 1983. \url{https://doi.org/10.1016/0004-3702(83)90001-2}
+
+\bibitem{rivest1987} R. L. Rivest, ``Game tree searching by min/max
+approximation,'' \emph{Artificial Intelligence}, vol. 34, no. 1, pp. 77--96,
+1987. \url{https://doi.org/10.1016/0004-3702(87)90004-X}
+
+\bibitem{bjornsson2023} Y. Bj\"ornsson, R. L. \TH. J\'onsson, and S. I.
+J\'onsson, ``Expediting self-play learning in AlphaZero-style game-playing
+agents,'' in \emph{Proceedings of ECAI 2023}, pp. 263--270, 2023.
+\url{https://doi.org/10.3233/FAIA230279}
+\end{thebibliography}
 
 \end{document}
