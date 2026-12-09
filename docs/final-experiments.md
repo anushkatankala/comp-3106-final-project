@@ -21,6 +21,8 @@ python -B -m experiments.analyze_tournament --run-dir results/final-round-robin 
 
 python -B -m experiments.tournament --compare heuristics --depth 3 --seed 3106 --output-dir results/final-heuristics
 python -B -m experiments.analyze_tournament --run-dir results/final-heuristics --output results/final-heuristics/summary.csv
+python -B -m experiments.tournament --compare heuristics --depth 4 --seed 3106 --openings experiments/data/openings-v1.json --output-dir results/final-heuristics-depth4
+python -B -m experiments.analyze_tournament --run-dir results/final-heuristics-depth4 --output results/final-heuristics-depth4/summary.csv
 
 python -B -m experiments.tournament --compare depths --depth 2 --other-depth 4 --heuristic basic --seed 3106 --output-dir results/final-depths
 python -B -m experiments.analyze_tournament --run-dir results/final-depths --output results/final-depths/summary.csv
@@ -33,7 +35,7 @@ python -B -m experiments.benchmark_search --openings experiments/data/openings-v
   opening. Expect 1,200 games and 200 games per matchup. Both searches use the
   basic heuristic at depth 3.
 - **Heuristic comparison:** 200 games of basic vs. threat-aware alpha-beta at
-  depth 3.
+  depth 3 and another 200 at depth 4, using the same openings.
 - **Depth comparison:** 200 games of basic alpha-beta at depth 2 vs. depth 4.
 - **Tactics:** 12 immediate-win cases and 12 required blocks, each scored for
   both baselines and four depth-3 search configurations.
@@ -50,7 +52,7 @@ milliseconds per decision. Timing repeats are measurements on the same boards.
 
 ## Run details and round-robin results
 
-The runs used Python 3.12.6 on Windows 11 at revision
+The original runs used Python 3.12.6 on Windows 11 at revision
 `749c25c4395c6971c245bf2a9a54e85ac9ce8d25`. The tournament manifests record
 seed 3106 and no tracked source changes. All 57 unit tests passed before
 the runs. The six-board search smoke test completed with 192 timed decisions
@@ -79,13 +81,39 @@ compare those two algorithms directly.
 Raw games and decisions, the run settings, and the replayed summary are in
 [`results/final-round-robin/`](../results/final-round-robin/).
 
-## Heuristic choice at depth 3
+## Heuristic choice at depths 3 and 4
 
-In the 200-game alpha-beta comparison, threat-aware beat basic 104 times,
-lost 88 times, and drew eight times. Its score rate was 54%, and its median
-decision took 9.92 ms compared with 4.93 ms for basic. This is a modest
-playing advantage on the chosen openings at about twice the median
-decision time in this matchup. See the [heuristic summary](../results/final-heuristics/summary.csv).
+Both agents used alpha-beta at the stated depth. Each run played all 100
+openings twice, swapping sides. The analyzer verified all 200 games in
+each run. The depth-4 run used revision `2b1a240` and Python 3.12.6 on
+Windows 11. Its saved opening file matches the depth-3 file byte for byte,
+and the game, search, and experiment source files match across those
+revisions.
+
+| Depth | Threat-aware wins | Basic wins | Draws | Threat-aware score rate | Threat-aware median ms | Basic median ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 104 | 88 | 8 | 54.00% | 9.92 | 4.93 |
+| 4 | 88 | 91 | 21 | 49.25% | 28.24 | 13.84 |
+
+Threat-aware led at depth 3 and trailed by three wins at depth 4. For each
+opening, award one point per win and half a point per draw over the two
+games. At depth 3, threat-aware led on 27 openings, basic led on 18, and
+55 were even. At depth 4, threat-aware led on 22, basic led on 25, and
+53 were even. Threat-aware's median decision took about twice as long as
+basic's at both depths in these runs.
+
+Threat-aware's score rate fell 4.75 percentage points from depth 3 to
+depth 4. An exploratory paired bootstrap gave an approximate 95% interval
+of −13.5 to +4.0 percentage points for that change. To calculate it,
+resample 100 opening IDs with replacement 20,000 times (seed 3106),
+keeping both games and both depths together for each selected opening.
+Calculate the depth-4 minus depth-3 score rate for each resample and take
+the 2.5th and 97.5th percentiles. The interval includes zero. The edge
+seen at depth 3 did not repeat in the depth-4 sample, and these games
+leave room for uncertainty about how the edge changes with depth.
+
+See the [depth-3 heuristic results](../results/final-heuristics/summary.csv)
+and [depth-4 heuristic results](../results/final-heuristics-depth4/summary.csv).
 
 ## Depth 2 versus depth 4
 
