@@ -39,10 +39,10 @@ outcomes it expects. However, the number of positions to consider grows as the
 agent looks further ahead, creating a trade-off between the amount of search
 performed and the time needed to choose a move.
 
-This project uses Connect 4 to compare agents with different levels of
-decision-making complexity, from random and rule-based choices to search-based
-methods. It also examines how search depth, alpha-beta pruning, and board
-evaluation affect playing performance and computational cost.
+The central question is how playing performance and computational cost change
+when an agent uses search and board evaluation. We compare four agents in a
+shared environment, then examine the effects of pruning, heuristic choice, and
+depth. The next sections state the questions and relate them to prior work.
 
 \subsection{Objectives and Research Questions}
 The objective of this project is to compare four Connect 4 agents: a random
@@ -54,8 +54,8 @@ The project investigates the following questions:
 \begin{enumerate}
     \item How do the four agents compare in games played from the selected opening positions?
     \item How does alpha-beta pruning affect the number of positions examined and the time needed to choose a move, compared with minimax under the same search conditions?
-    \item How do the basic and threat-aware heuristics compare in playing performance and decision time at depth 3?
-    \item How do depth 2 and depth 4 compare in playing performance and decision time when using alpha-beta search with the basic heuristic?
+    \item How do the basic and threat-aware heuristics compare in playing performance and decision time when used at the same search depth?
+    \item How does search depth affect playing performance and decision time when using the same heuristic?
     \item How often do the agents take an immediate win or make a required block in the selected tactical positions?
 \end{enumerate}
 
@@ -92,8 +92,9 @@ with alpha-beta pruning, we compare a basic board heuristic with a threat-aware
 heuristic, examine selected search depths, and assess immediate winning and
 blocking decisions on tactical positions. The contribution is the combined
 experimental comparison of these choices and their playing and computational
-trade-offs on the selected positions. This does not establish that threat
-evaluation, paired openings, or the search methods themselves are new.
+trade-offs on the selected positions. Threat evaluation, paired openings, and
+the search methods have precedents; our contribution is the particular
+combination of comparisons and evidence reported here.
 
 \section{Methods}
 \subsection{Connect 4 Environment}
@@ -125,9 +126,10 @@ Otherwise, it chooses the legal column closest to the centre. When multiple
 columns satisfy the same priority, it checks them in a fixed centre-first order.
 
 The \textbf{minimax agent} searches possible sequences of moves up to a specified
-depth. It assumes that it will choose moves that maximize its score and that its
+depth, measured in individual moves (plies). It assumes that it will choose moves that maximize its score and that its
 opponent will choose moves that minimize that score. If the game ends within the
-search, the outcome is assigned a score for a win, loss, or draw. If the search
+search, the outcome is assigned a score of $+10{,}000$, $-10{,}000$, or $0$
+for a win, loss, or draw from the starting player's perspective. If the search
 reaches its depth limit while the game is still in progress, a heuristic
 evaluates the resulting board.
 
@@ -168,9 +170,11 @@ moves next has an immediate winning column, the score changes by an additional
 immediately from one that may be blocked before the player moves.
 
 \subsection{Experimental Design and Validation}
-The agents are evaluated using a round-robin tournament, matched search
-comparisons, and tactical positions. These experiments measure playing outcomes,
-decision time, and the amount of search performed.
+The experiments use saved positions to compare playing outcomes, tactical
+decisions, and search costs. The 100 tournament openings were generated using
+seed 3106, with 25 positions each after 4, 5, 6, and 7 legal moves. Finished,
+duplicate, and mirrored positions were excluded; half the openings have each
+player to move.
 
 For the round-robin tournament, each pair of the four agents plays from the same
 set of 100 saved opening positions. The agents play twice from each opening,
@@ -179,10 +183,12 @@ swapping player roles for the second game. This produces 200 games per pair and
 recorded. For this tournament, the minimax and alpha-beta agents use the basic
 heuristic at depth 3.
 
-To compare search cost, minimax and alpha-beta are run on the same positions
-with matching search depths, heuristics, and move order. The benchmark records
-the selected move, score, number of positions examined, and decision time. It
-checks that both searches return the same move and score under these conditions.
+To isolate search cost, minimax and alpha-beta are run on the same 106 positions
+(the 100 openings and six additional boards), at depths 1--4 with both
+heuristics and the same move order. Each setting is timed five times. The
+benchmark records the selected move, score, positions examined, and decision
+time, and checks that the searches agree. A node visit includes the starting
+board and each position examined during search.
 
 Two additional matchups examine individual design choices. The heuristic
 comparison uses alpha-beta at depth 3 with the basic heuristic playing against
@@ -198,15 +204,16 @@ uniformly from the legal columns.
 
 The experiment tools save game and decision records, configuration details, and
 opening positions. The tournament analyzer checks the schedule and replays
-recorded moves to verify the game outcomes. Timing results depend on the machine
-and conditions under which the experiments are run.
+recorded moves to verify the game outcomes. The saved runs used Python 3.12.6
+on Windows 11 at revision \texttt{749c25c}; the tournament seed was 3106.
+Decision time is measured around the agent's decision call. The matched search
+benchmark times the search call itself. Timing results depend on the machine
+and run conditions.
 
 \section{Results}
 \subsection{Round-Robin Outcomes}
-The round-robin tournament consisted of 1,200 games across the six agent
-pairings. Each pairing played 200 games from 100 opening positions, with the
-agents swapping player roles for each opening. The minimax and alpha-beta agents
-both used the basic heuristic at depth 3.
+Table~\ref{tab:round-robin} presents the 1,200-game round robin described above.
+The first named agent in each row provides the perspective for wins and losses.
 
 \begin{table}[htbp]
 \centering
@@ -223,6 +230,7 @@ Alpha-beta vs. minimax & 97 & 97 & 6 \\
 \hline
 \end{tabular}
 \caption{Round-robin outcomes from the perspective of the first agent named.}
+\label{tab:round-robin}
 \end{table}
 
 Both search agents won most of their games against the random and rule-based
@@ -236,9 +244,8 @@ matched search benchmark provides the direct comparison of the two search
 algorithms on identical positions.
 
 \subsection{Search Cost and Pruning}
-Minimax and alpha-beta were compared on 106 positions using search depths 1
-through 4 and both heuristics. Each configuration was measured five times.
-Across the resulting 4,240 matched pairs of decisions, the two searches
+The matched benchmark separates the effect of pruning from differences in
+opponents or openings. Across 4,240 paired decisions, minimax and alpha-beta
 selected the same move and returned the same score. Alpha-beta examined no more
 positions than minimax in every pair.
 
@@ -258,11 +265,10 @@ repetitions used the same positions, so they should not be treated as five
 independent sets of boards.
 
 \subsection{Heuristic and Depth Comparisons}
-The heuristic comparison matched alpha-beta using the basic heuristic against
-alpha-beta using the threat-aware heuristic. Both agents searched to depth 3
-and played 200 games from 100 openings, swapping player roles for each opening.
-The threat-aware agent won 104 games, lost 88, and drew 8, giving it a score
-rate of 54\%, where a win counts as one point and a draw as half a point.
+Having compared pruning on identical searches, we next compare the decisions
+made with different evaluation settings. In the depth-3 heuristic matchup, the
+threat-aware agent won 104 games, lost 88, and drew 8, giving it a score rate
+of 54\%, where a win counts as one point and a draw as half a point.
 
 In this matchup, the threat-aware agent's median decision time was 9.92 ms,
 compared with 4.93 ms for the basic agent. On these openings, the threat-aware
@@ -274,9 +280,9 @@ against the same method at depth 4. Across 200 games, the depth-4 agent won 94,
 lost 93, and drew 13, giving it a score rate of 50.25\%. Median decision time
 was 14.87 ms at depth 4 and 1.52 ms at depth 2.
 
-These results describe the selected openings and configurations. The two games
-played from each opening are related, and the timing measurements reflect the
-machine and conditions used for the saved runs.
+These results describe the selected openings and configurations; the two games
+played from each opening are related. The tactical cases below examine a
+different question: whether an agent chooses an immediate win or required block.
 
 \subsection{Tactical and Qualitative Results}
 The agents were evaluated on 24 tactical positions: 12 containing an immediate
@@ -306,11 +312,12 @@ benchmark's immediate-win criterion.
 
 \section{Discussion}
 \subsection{Interpretation and Implications}
-The round-robin results show that the rule-based and depth-3 search agents
-performed better than the random agent on the selected openings. The search
-agents also won most of their games against the rule-based agent, suggesting
-that looking ahead provided an advantage over its fixed priorities in this
-experiment.
+The round robin connects the agents' designs to their observed performance:
+the rule-based and depth-3 search agents won most games against random, while
+the search agents also won most games against the rule-based agent. This
+suggests an advantage for lookahead over the fixed priorities on these openings,
+although the comparison also changes the decision rule and cannot isolate
+lookahead as the sole cause.
 
 The matched search comparison showed that alpha-beta and minimax selected the
 same moves and returned the same scores for every tested configuration.
@@ -334,11 +341,11 @@ the median, but scored only one additional win over depth 2 in their 200-game
 matchup. For these openings and the basic heuristic, the extra search depth did
 not produce a large head-to-head advantage.
 
-The tactical results also show that the way success is defined affects
-interpretation. The search agents did not always take an immediate win, even
-when they selected a move leading to a later forced win. If the desired
-behaviour is to finish a game as quickly as possible, the terminal scoring or
-tie-breaking rule could be changed to prefer earlier wins.
+The tactical results show that the way success is defined affects
+interpretation. In the examined example, the search agents selected a later
+forced win instead of an immediate win. If the desired behaviour is to finish a
+game as quickly as possible, terminal scoring or tie-breaking could be changed
+to prefer earlier wins.
 
 \subsection{Limitations and Future Work}
 The experiments used 100 saved opening positions and 24 tactical positions.
