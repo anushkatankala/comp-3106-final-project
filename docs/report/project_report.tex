@@ -371,8 +371,27 @@ immediately. Future work could include positions with longer tactical sequences
 and compare immediate-move accuracy with eventual game outcomes.
 
 \section{Conclusion}
-[Summarize which objectives were achieved, what the results support, and the
-main limitations of those conclusions.]
+This project implemented and compared four Connect 4 agents: random,
+rule-based, minimax, and minimax with alpha-beta pruning. The agents were
+evaluated through a round-robin tournament, matched search measurements,
+and tactical positions.
+
+On the selected openings, both depth-3 search agents won most of their games
+against the random and rule-based agents. In the matched search comparison,
+minimax and alpha-beta returned the same move and score for every tested
+configuration. Alpha-beta visited fewer positions at depths 2 through 4, with
+the reduction reaching 87.3\% at depth 4 using the basic heuristic.
+
+The threat-aware heuristic achieved a higher score rate than the basic heuristic
+in their depth-3 matchup, while taking approximately twice as long per decision
+by the median. In the depth comparison, depth 4 and depth 2 produced nearly even
+game outcomes, although depth 4 required substantially more decision time.
+
+These findings illustrate the trade-offs among playing performance, evaluation
+cost, and search effort for the configurations studied. They are limited to the
+selected positions, heuristic weights, depths, opponents, and timing conditions.
+Larger and more varied evaluations would help determine how consistently the
+findings hold across other Connect 4 positions.
 
 \section*{Implementation}
 \url{https://github.com/anushkatankala/comp-3106-final-project}
