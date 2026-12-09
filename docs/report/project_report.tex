@@ -141,10 +141,38 @@ moves next has an immediate winning column, the score changes by an additional
 immediately from one that may be blocked before the player moves.
 
 \subsection{Experimental Design and Validation}
-[Describe the 100 saved openings and role-swapped round robin; the matched
-minimax and alpha-beta comparisons; the heuristic and depth comparisons; and
-the 24 tactical positions. Explain metrics, seed, software, hardware, revision,
-and replay-based verification. Specify how timing and node visits are measured.]
+The agents are evaluated using a round-robin tournament, matched search
+comparisons, and tactical positions. These experiments measure playing outcomes,
+decision time, and the amount of search performed.
+
+For the round-robin tournament, each pair of the four agents plays from the same
+set of 100 saved opening positions. The agents play twice from each opening,
+swapping player roles for the second game. This produces 200 games per pair and
+1,200 games across the six pairs. Wins, losses, draws, and decision times are
+recorded. For this tournament, the minimax and alpha-beta agents use the basic
+heuristic at depth 3.
+
+To compare search cost, minimax and alpha-beta are run on the same positions
+with matching search depths, heuristics, and move order. The benchmark records
+the selected move, score, number of positions examined, and decision time. It
+checks that both searches return the same move and score under these conditions.
+
+Two additional matchups examine individual design choices. The heuristic
+comparison uses alpha-beta at depth 3 with the basic heuristic playing against
+the threat-aware heuristic. The depth comparison uses alpha-beta with the basic
+heuristic at depths 2 and 4. Each comparison uses the same 100 openings and
+swapped player roles, producing 200 games.
+
+Finally, the agents are evaluated on 24 saved tactical positions: 12 with an
+immediate winning move and 12 requiring a block. A decision is successful if the
+selected column is among the acceptable moves for that position. For the random
+agent, success is calculated as the probability of selecting an acceptable move
+uniformly from the legal columns.
+
+The experiment tools save game and decision records, configuration details, and
+opening positions. The tournament analyzer checks the schedule and replays
+recorded moves to verify the game outcomes. Timing results depend on the machine
+and conditions under which the experiments are run.
 
 \section{Results}
 \subsection{Round-Robin Outcomes}
