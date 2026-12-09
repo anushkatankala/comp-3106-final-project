@@ -306,8 +306,39 @@ benchmark's immediate-win criterion.
 
 \section{Discussion}
 \subsection{Interpretation and Implications}
-[Relate the results to the objectives, compare the methods and their costs,
-and connect the findings to relevant prior work.]
+The round-robin results show that the rule-based and depth-3 search agents
+performed better than the random agent on the selected openings. The search
+agents also won most of their games against the rule-based agent, suggesting
+that looking ahead provided an advantage over its fixed priorities in this
+experiment.
+
+The matched search comparison showed that alpha-beta and minimax selected the
+same moves and returned the same scores for every tested configuration.
+Alpha-beta examined fewer positions at depths 2 through 4. This is consistent
+with the purpose of pruning described by Knuth and Moore~\cite{knuth1975}:
+reducing search work while preserving the minimax result. The measurements also
+show why both node counts and time matter, as discussed by Rivest~\cite{rivest1987}.
+A more expensive evaluation can increase decision time even when pruning
+reduces the number of positions examined.
+
+The threat-aware heuristic achieved a 54\% score rate against the basic
+heuristic at depth 3, but its median decision took approximately twice as long
+in that matchup. This suggests a trade-off between adding immediate-threat
+information and the cost of evaluating each position. The result applies to
+the tested openings and does not establish that the threat-aware heuristic is
+stronger in all situations.
+
+The depth comparison showed a much larger difference in decision time than in
+game outcomes. Depth 4 took approximately 9.8 times as long per decision by
+the median, but scored only one additional win over depth 2 in their 200-game
+matchup. For these openings and the basic heuristic, the extra search depth did
+not produce a large head-to-head advantage.
+
+The tactical results also show that the way success is defined affects
+interpretation. The search agents did not always take an immediate win, even
+when they selected a move leading to a later forced win. If the desired
+behaviour is to finish a game as quickly as possible, the terminal scoring or
+tie-breaking rule could be changed to prefer earlier wins.
 
 \subsection{Limitations and Future Work}
 [Discuss the sampled openings and tactical cases, paired-game dependence,
