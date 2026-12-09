@@ -1,45 +1,17 @@
 import random
 import unittest
 
-from c4 import Game, MoveResult
+from c4 import Game
 from c4.agents import alpha_beta_move, minimax_move
 from c4.search import SearchStats, search_alpha_beta, search_minimax
 
-DRAW = (
-    6, 6, 5, 5, 3, 0, 3, 5, 2, 2, 6, 4, 6, 5, 5, 5, 6, 3, 1, 0, 0,
-    3, 2, 4, 1, 6, 2, 3, 3, 2, 4, 2, 4, 4, 4, 1, 0, 1, 1, 0, 1, 0,
-)
-LAST_MOVE_WIN = (
-    4, 2, 2, 1, 0, 0, 5, 4, 5, 3, 1, 5, 2, 1, 1, 4, 5, 4, 2, 3, 6,
-    2, 3, 6, 1, 5, 0, 3, 4, 5, 0, 0, 3, 3, 1, 4, 6, 0, 6, 6, 2, 6,
-)
+from tests.engine_fixtures import DRAW, LAST_MOVE_WIN, replay, winning_players
+
+
 PLAYER_TWO_WIN = (0, 6, 0, 6, 1, 6, 2)
 MUST_BLOCK = (1, 0, 1, 0, 2, 0)
 HORIZON = (5, 0, 5, 0, 4, 1, 5)
 DOUBLE_THREAT = (5, 2, 2, 6, 6, 1, 4, 1, 2, 3, 5, 1)
-
-
-def replay(moves):
-    game = Game()
-    for column in moves:
-        if game.play(column, logs=False) != MoveResult.SUCCESS:
-            raise AssertionError(f"Illegal move in fixture: {moves}")
-    return game
-
-
-def winning_players(board):
-    """Look for four in a row anywhere on the board."""
-    winners = set()
-    for row in range(6):
-        for column in range(7):
-            disc = board[row][column]
-            if not disc:
-                continue
-            for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
-                if 0 <= row + 3 * dr < 6 and 0 <= column + 3 * dc < 7:
-                    if all(board[row + i * dr][column + i * dc] == disc for i in (1, 2, 3)):
-                        winners.add(disc)
-    return winners
 
 
 def exact_endgame(board, root_player):
