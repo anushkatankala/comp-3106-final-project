@@ -1,0 +1,115 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\hypersetup{hidelinks}
+
+% Working skeleton: replace the bracketed prompts with the team's report text.
+% The final report is limited to 10 pages, including references and figures.
+\begin{document}
+
+\begin{center}
+    {\Large\bfseries Comparing Artificial Intelligence Agents in Connect 4}\\[0.5em]
+    COMP 3106 A -- Fall 2026\\[0.5em]
+    Aaryan Biradar -- 101340583\\
+    Anushka Tankala -- 101339108\\
+    Isaac Cervantes Garcia -- 101342405
+\end{center}
+
+\section*{Statement of Contributions}
+[Describe each member's actual contributions to the implementation, experiments,
+and report. State whether each member made a significant contribution and
+whether contributions were approximately equal. Confirm these details with
+the team.]
+
+\section{Introduction}
+\subsection{Background and Motivation}
+Connect 4 is a two-player game in which players take turns dropping discs into
+a vertical board. A player wins by connecting four of their discs horizontally,
+vertically, or diagonally. Although the rules are straightforward, choosing a
+good move requires considering both immediate opportunities and how the
+opponent might respond.
+
+This makes Connect 4 a useful environment for studying adversarial search. An
+agent can examine possible sequences of moves and select one based on the
+outcomes it expects. However, the number of positions to consider grows as the
+agent looks further ahead, creating a trade-off between the amount of search
+performed and the time needed to choose a move.
+
+This project uses Connect 4 to compare agents with different levels of
+decision-making complexity, from random and rule-based choices to search-based
+methods. It also examines how search depth, alpha-beta pruning, and board
+evaluation affect playing performance and computational cost.
+
+\subsection{Objectives and Research Questions}
+[State the project objectives and the questions about search depth, alpha-beta
+pruning, and basic versus threat-aware evaluation.]
+
+\subsection{Related Work and Project Contribution}
+[Discuss and cite relevant peer-reviewed prior work. Explain the relationship
+between that work and this project's particular comparison. Support the novelty
+claim with specific differences rather than assuming threat evaluation is new.]
+
+\section{Methods}
+\subsection{Connect 4 Environment}
+[Describe the 6-by-7 board, legal moves, turn order, win and draw conditions,
+and shared game engine.]
+
+\subsection{Agents}
+[Describe the random and rule-based baselines. Explain depth-limited minimax,
+the opponent assumption, alpha-beta pruning, terminal scores, and move order.]
+
+\subsection{Heuristic Evaluation}
+[Explain centre control and four-cell windows in the basic heuristic. Describe
+the additional playable winning-column and turn-sensitive features in the
+threat-aware heuristic, including the weights used.]
+
+\subsection{Experimental Design and Validation}
+[Describe the 100 saved openings and role-swapped round robin; the matched
+minimax and alpha-beta comparisons; the heuristic and depth comparisons; and
+the 24 tactical positions. Explain metrics, seed, software, hardware, revision,
+and replay-based verification. Specify how timing and node visits are measured.]
+
+\section{Results}
+\subsection{Round-Robin Outcomes}
+[Present wins, losses, and draws for the six matchups, with search settings and
+sample sizes. Use the saved tournament summary as the source.]
+
+\subsection{Search Cost and Pruning}
+[Present matched scores, node visits, and decision times across depths and
+heuristics. Explain how node reduction is calculated and report any mismatches.]
+
+\subsection{Heuristic and Depth Comparisons}
+[Present the saved 200-game heuristic comparison and 200-game depth comparison,
+including outcomes and decision times.]
+
+\subsection{Tactical and Qualitative Results}
+[Report immediate-win and required-block results. Show and explain concrete
+successful and unsuccessful decisions, including the scoring rule used for
+the tactical benchmark.]
+
+\section{Discussion}
+\subsection{Interpretation and Implications}
+[Relate the results to the objectives, compare the methods and their costs,
+and connect the findings to relevant prior work.]
+
+\subsection{Limitations and Future Work}
+[Discuss the sampled openings and tactical cases, paired-game dependence,
+fixed depths and heuristic weights, timing conditions, and any limitations of
+the evaluation. Propose realistic follow-up work.]
+
+\section{Conclusion}
+[Summarize which objectives were achieved, what the results support, and the
+main limitations of those conclusions.]
+
+\section*{Implementation}
+\url{https://github.com/anushkatankala/comp-3106-final-project}
+
+\section*{References}
+[Add the sources cited in the report in a consistent citation style. Include
+relevant peer-reviewed work and verify bibliographic details.]
+
+\end{document}
