@@ -341,9 +341,34 @@ behaviour is to finish a game as quickly as possible, the terminal scoring or
 tie-breaking rule could be changed to prefer earlier wins.
 
 \subsection{Limitations and Future Work}
-[Discuss the sampled openings and tactical cases, paired-game dependence,
-fixed depths and heuristic weights, timing conditions, and any limitations of
-the evaluation. Propose realistic follow-up work.]
+The experiments used 100 saved opening positions and 24 tactical positions.
+These provide a repeatable set of cases, but they represent only a small portion
+of the possible Connect 4 positions. Results may differ with other openings,
+opponents, or tactical situations. Future work could evaluate a larger and more
+varied set of positions, including positions selected from complete games.
+
+The tournament used two games from each opening with player roles swapped. This
+helps compare agents under both roles, but the two games share the same starting
+position and are therefore related. The reported outcomes should be interpreted
+with that pairing in mind rather than treated as 200 independent starting positions.
+
+The heuristic comparison used one set of scoring weights and compared playing
+performance at depth 3. The depth matchup compared depths 2 and 4 with the basic
+heuristic. Other weights, depths, or combinations could produce different
+outcomes. Future experiments could vary these settings systematically to examine
+how sensitive the results are to those choices.
+
+Decision times were measured on one machine and may vary with hardware, system
+load, and implementation details. In addition, the current implementation
+creates independent game copies during search, which contributes to its
+computational cost. Future work could investigate more efficient state handling
+and repeat timing measurements under controlled conditions.
+
+Finally, the tactical benchmark focuses on immediate wins and blocks. It does
+not measure every strategically valuable decision. A search agent can therefore
+receive a tactical miss for choosing a later forced win instead of winning
+immediately. Future work could include positions with longer tactical sequences
+and compare immediate-move accuracy with eventual game outcomes.
 
 \section{Conclusion}
 [Summarize which objectives were achieved, what the results support, and the
