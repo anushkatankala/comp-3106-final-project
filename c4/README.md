@@ -41,6 +41,17 @@ To use the `Game` class outside of the `c4` package, use `from c4 import Game`. 
   you can play on. Build positions through `play()` so the board, turn,
   and outcome stay in sync.
 
+## Baseline agents
+
+`random_move(game, rng=None)` chooses uniformly from the legal columns.
+Pass a seeded `random.Random` instance for repeatable choices.
+
+`rule_based_move(game)` takes an immediate win if it can, then tries to
+block an immediate opponent win, then prefers the center. It uses column
+order `3, 2, 4, 1, 5, 0, 6` to break ties at every step. If the opponent
+can win in two different columns, blocking one can still leave the other open.
+Both agents return a column without playing it, or `None` once the game ends.
+
 ## Search agents
 
 Use Python 3.10 or newer. Both agents accept a depth and either the `basic`

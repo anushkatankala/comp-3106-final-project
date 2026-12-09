@@ -1,6 +1,7 @@
 import random
 
 from .engine import Game
+from .evaluation import find_winning_columns
 from .search import search_alpha_beta, search_minimax
 
 
@@ -14,32 +15,33 @@ def random_move(game, rng=None):
     return (rng if rng is not None else random).choice(moves)
 
 
-def rule_based_move(game):
+def rule_based_move(game: Game) -> int | None:
     """Choose an immediate win, block an immediate threat, or prefer the centre."""
+    # a finished game has no moves, even if there are empty spaces left
     moves = game.legal_moves()
     if not moves:
         return None
 
-    #sort moves center priotized
-    centre_first = [3, 2, 4, 1, 5, 0, 6]
-    moves = [col for col in centre_first if col in moves]
+    # keep only legal columns and put the ones closer to the center first
+    # this order also decides which move we pick if there are multiple wins or blocks
+    moves = [col for col in (3, 2, 4, 1, 5, 0, 6) if col in moves]
+    player = game.current_player
 
-    # check if a play is a winning move
+    # get the columns that would win for the current player
+    our_wins = find_winning_columns(game, player)
+    # go thru the ordered moves so we take the first win before checking for blocks
     for col in moves:
-        simulation = game.copy()
-        simulation.play(col, logs=False)
-        if simulation.winner != 0:
+        if col in our_wins:
             return col
 
-    # block opponents winning line
+    # 3 - player gives us the other player, so we can check their threats directly
+    their_wins = find_winning_columns(game, 3 - player)
+    # dropping in their winning column takes away that spot
     for col in moves:
-        simulation = game.copy()
-        simulation.turn += 1
-        simulation.play(col, logs=False)
-        if simulation.winner != 0:
+        if col in their_wins:
             return col
 
-    # play closest to the center
+    # no immediate win or block, just take the first legal column in our order
     return moves[0]
 
 
