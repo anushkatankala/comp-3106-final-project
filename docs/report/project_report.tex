@@ -236,8 +236,26 @@ matched search benchmark provides the direct comparison of the two search
 algorithms on identical positions.
 
 \subsection{Search Cost and Pruning}
-[Present matched scores, node visits, and decision times across depths and
-heuristics. Explain how node reduction is calculated and report any mismatches.]
+Minimax and alpha-beta were compared on 106 positions using search depths 1
+through 4 and both heuristics. Each configuration was measured five times.
+Across the resulting 4,240 matched pairs of decisions, the two searches
+selected the same move and returned the same score. Alpha-beta examined no more
+positions than minimax in every pair.
+
+With the basic heuristic, both methods visited the same number of positions at
+depth 1. At depth 2, alpha-beta visited 51.0\% fewer positions; at depth 3, it
+visited 70.5\% fewer; and at depth 4, it visited 87.3\% fewer. At depth 4, the
+median decision time was 185.869 ms for minimax and 19.391 ms for alpha-beta.
+
+With the threat-aware heuristic, alpha-beta visited 48.9\% fewer positions at
+depth 2, 66.5\% fewer at depth 3, and 85.1\% fewer at depth 4. At depth 4,
+median decision times were 354.793 ms for minimax and 37.672 ms for alpha-beta.
+
+The node reductions were calculated by subtracting the total alpha-beta node
+visits from the total minimax node visits and dividing by the minimax total. The
+timing values are medians per decision on the test machine. The five timing
+repetitions used the same positions, so they should not be treated as five
+independent sets of boards.
 
 \subsection{Heuristic and Depth Comparisons}
 [Present the saved 200-game heuristic comparison and 200-game depth comparison,
