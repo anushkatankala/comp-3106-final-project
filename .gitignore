@@ -1,3 +1,7 @@
+# Python bytecode and cache directories
+__pycache__/
+*.pyc
+
 # LaTeX build artefacts
 *.aux
 *.log
