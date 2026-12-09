@@ -111,9 +111,34 @@ the same move order, terminal scores, and choice of heuristic, allowing their
 decisions and computational costs to be compared under matched conditions.
 
 \subsection{Heuristic Evaluation}
-[Explain centre control and four-cell windows in the basic heuristic. Describe
-the additional playable winning-column and turn-sensitive features in the
-threat-aware heuristic, including the weights used.]
+When a search reaches its depth limit before the game ends, it uses a heuristic
+to estimate how favourable the board is for the player who started the search.
+A higher score favours that player, while a lower score favours the opponent.
+The project uses two heuristics: a basic heuristic and a threat-aware heuristic.
+
+The \textbf{basic heuristic} evaluates centre control and potential lines of four.
+For centre control, it awards three points for each disc belonging to the
+search player in the centre column and subtracts three points for each opponent
+disc in that column.
+
+It also examines every horizontal, vertical, and diagonal group of four cells,
+called a \emph{window}. A window containing discs from both players contributes
+no points because neither player can complete a line within it. Otherwise, a
+window with one, two, or three discs receives a weight of 1, 6, or 24 points,
+respectively. The heuristic adds points for the search player's windows and
+subtracts points for the opponent's windows.
+
+The \textbf{threat-aware heuristic} starts with the basic score and adds
+information about immediate winning moves. It identifies columns where a player
+could win with one legal drop. A potential gap counts only if a disc can land
+there on the next move. The heuristic adds 80 points for each winning column
+available to the search player and subtracts 80 points for each one available
+to the opponent.
+
+The threat-aware heuristic also considers whose turn it is. If the player who
+moves next has an immediate winning column, the score changes by an additional
+120 points in that player's favour. This distinguishes a threat that can be used
+immediately from one that may be blocked before the player moves.
 
 \subsection{Experimental Design and Validation}
 [Describe the 100 saved openings and role-swapped round robin; the matched
