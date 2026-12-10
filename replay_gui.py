@@ -1,4 +1,4 @@
-"""Minimal Connect Four replay viewer for JSON recordings or tournament CSVs.
+"""Connect Four replay viewer for JSON recordings or tournament CSVs.
 
 python replay_gui.py --game-id <game_id> --games results/<name>/games.csv --decisions results/<name>/decisions.csv --openings results/<name>/openings.json
 
@@ -91,7 +91,14 @@ class ReplayViewer:
 
         width = 7 * self.CELL
         height = 6 * self.CELL
-        self.canvas = tk.Canvas(root, width=width, height=height, bg="#1d4ed8", highlightthickness=0)
+        self.canvas = tk.Canvas(
+            root,
+            width=width,
+            height=height,
+            bg="#1d4ed8",
+            highlightthickness=4,
+            highlightbackground="#64748b",
+        )
         self.canvas.pack(padx=10)
 
         self.status = tk.Label(root, font=("sans-serif", 10), pady=6)
@@ -132,13 +139,29 @@ class ReplayViewer:
 
         total = len(self.states) - 1
         opening_len = len(self.opening)
+        agents_started = self.index >= opening_len and opening_len > 0
+
+        # Border color signals whether opening moves are still playing or agents have taken over
+        if opening_len == 0:
+            self.canvas.config(highlightbackground="#10b981")
+            phase_tag = "[NO OPENING — AGENTS PLAYING]"
+        elif self.index < opening_len:
+            self.canvas.config(highlightbackground="#94a3b8")
+            phase_tag = f"[OPENING {self.index}/{opening_len}]"
+        elif self.index == opening_len:
+            self.canvas.config(highlightbackground="#f59e0b")
+            phase_tag = "[OPENING DONE — AGENTS TAKE OVER NEXT]"
+        else:
+            self.canvas.config(highlightbackground="#10b981")
+            phase_tag = "[AGENTS ACTIVE]"
+
         if self.index == 0:
             detail = "Start of game"
         else:
             last_col = self.all_moves[self.index - 1]
             mover = self.seat_1 if self.index % 2 == 1 else self.seat_2
-            phase = "opening" if self.index <= opening_len else "move"
-            detail = f"Last ({phase}): {mover} -> col {last_col}"
+            source = "opening" if self.index <= opening_len else "agent"
+            detail = f"Last ({source}): {mover} -> col {last_col}"
 
         if state.over:
             if state.winner == 0:
@@ -149,7 +172,10 @@ class ReplayViewer:
         else:
             outcome = ""
 
-        self.status.config(text=f"Ply {self.index}/{total} — {detail}{outcome}   [← / → to step]")
+        _ = agents_started
+        self.status.config(
+            text=f"{phase_tag}  Ply {self.index}/{total} — {detail}{outcome}   [← / → to step]"
+        )
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
