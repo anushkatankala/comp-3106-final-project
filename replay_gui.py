@@ -1,15 +1,20 @@
-"""Minimal Connect Four replay viewer for recorded match JSON files."""
-#Use with python replay_gui.py <path-to-json-file-containing-recording>
+"""Minimal Connect Four replay viewer for JSON recordings or tournament CSVs.
+
+python replay_gui.py --game-id <game_id> --games results/<name>/games.csv --decisions results/<name>/decisions.csv --openings results/<name>/openings.json
+
+Example command:
+python replay_gui.py --game-id random__rule-based__open-001__1 --games results/final-round-robin/games.csv --decisions results/final-round-robin/decisions.csv --openings results/final-round-robin/openings.json
+"""
 
 import argparse
+import csv
 import json
 import tkinter as tk
 from pathlib import Path
 
 from c4 import Game, MoveResult
 
-
-def load_recording(path: Path) -> tuple[str, str, list[int], list[int]]:
+def load_from_json(path: Path) -> tuple[str, str, list[int], list[int]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     seat_1 = data.get("seat_1", "Player 1")
     seat_2 = data.get("seat_2", "Player 2")
@@ -17,6 +22,32 @@ def load_recording(path: Path) -> tuple[str, str, list[int], list[int]]:
     moves = list(data.get("moves", []))
     return seat_1, seat_2, opening, moves
 
+def load_from_tournament_csvs(
+    game_id: str,
+    games_path: Path,
+    decisions_path: Path,
+    openings_path: Path,
+) -> tuple[str, str, list[int], list[int]]:
+    with games_path.open(newline="", encoding="utf-8") as handle:
+        game_row = next((row for row in csv.DictReader(handle) if row["game_id"] == game_id), None)
+    if game_row is None:
+        raise ValueError(f"Game ID {game_id!r} not found in {games_path}")
+
+    openings_data = json.loads(openings_path.read_text(encoding="utf-8"))
+    opening_entry = next(
+        (item for item in openings_data.get("openings", []) if item["id"] == game_row["opening_id"]),
+        None,
+    )
+    opening = list(opening_entry["moves"]) if opening_entry is not None else []
+
+    with decisions_path.open(newline="", encoding="utf-8") as handle:
+        game_decisions = [
+            row for row in csv.DictReader(handle) if row["game_id"] == game_id
+        ]
+    game_decisions.sort(key=lambda row: int(row["ply"]))
+    moves = [int(row["move"]) for row in game_decisions]
+
+    return game_row["seat_1"], game_row["seat_2"], opening, moves
 
 def build_states(seat_1: str, seat_2: str, opening: list[int], moves: list[int]) -> list[Game]:
     """Precompute every board state from ply 0 through the end of the game."""
@@ -30,19 +61,29 @@ def build_states(seat_1: str, seat_2: str, opening: list[int], moves: list[int])
 
     return states
 
-
 class ReplayViewer:
     CELL = 80
     PAD = 12
 
-    def __init__(self, root: tk.Tk, path: Path) -> None:
+    def __init__(
+        self,
+        root: tk.Tk,
+        title: str,
+        seat_1: str,
+        seat_2: str,
+        opening: list[int],
+        moves: list[int],
+    ) -> None:
         self.root = root
-        self.seat_1, self.seat_2, self.opening, self.moves = load_recording(path)
+        self.seat_1 = seat_1
+        self.seat_2 = seat_2
+        self.opening = opening
+        self.moves = moves
         self.all_moves = [*self.opening, *self.moves]
         self.states = build_states(self.seat_1, self.seat_2, self.opening, self.moves)
         self.index = 0
 
-        self.root.title(f"Connect 4 Replay — {path.name}")
+        self.root.title(f"Connect 4 Replay — {title}")
         self.root.resizable(False, False)
 
         self.header = tk.Label(root, font=("sans-serif", 11, "bold"), pady=6)
@@ -78,13 +119,12 @@ class ReplayViewer:
 
         self.canvas.delete("all")
         for row in range(6):
-            # row 0 is the bottom in c4.Game, so flip vertically for screen coordinates
             screen_row = 5 - row
             for col in range(7):
                 x0 = col * self.CELL + self.PAD
                 y0 = screen_row * self.CELL + self.PAD
                 x1 = (col + 1) * self.CELL - self.PAD
-                y1 = (row_y := screen_row + 1) * self.CELL - self.PAD
+                y1 = (screen_row + 1) * self.CELL - self.PAD
 
                 piece = state.board[row][col]
                 color = "#f8fafc" if piece == 0 else ("#ef4444" if piece == 1 else "#facc15")
@@ -111,16 +151,29 @@ class ReplayViewer:
 
         self.status.config(text=f"Ply {self.index}/{total} — {detail}{outcome}   [← / → to step]")
 
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("recording", type=Path, help="Path to a recorded match JSON file")
+    parser.add_argument("recording", type=Path, nargs="?", help="Path to a recorded match JSON file")
+    parser.add_argument("--game-id", help="Game ID to load from tournament CSV files")
+    parser.add_argument("--games", type=Path, default=Path("results/final-round-robin/games.csv"))
+    parser.add_argument("--decisions", type=Path, default=Path("results/final-round-robin/decisions.csv"))
+    parser.add_argument("--openings", type=Path, default=Path("results/final-round-robin/openings.json"))
     args = parser.parse_args()
 
-    root = tk.Tk()
-    ReplayViewer(root, args.recording)
-    root.mainloop()
+    if args.game_id:
+        seat_1, seat_2, opening, moves = load_from_tournament_csvs(
+            args.game_id, args.games, args.decisions, args.openings
+        )
+        title = args.game_id
+    elif args.recording:
+        seat_1, seat_2, opening, moves = load_from_json(args.recording)
+        title = args.recording.name
+    else:
+        parser.error("Provide either a JSON recording path or --game-id")
 
+    root = tk.Tk()
+    ReplayViewer(root, title, seat_1, seat_2, opening, moves)
+    root.mainloop()
 
 if __name__ == "__main__":
     main()
