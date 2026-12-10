@@ -11,9 +11,9 @@ COMP 3106 A -- Aaryan Biradar, Anushka Tankala, Isaac Cervantes Garcia
 \end{center}
 
 \textbf{Plan.} The course allocates up to eight minutes for the implementation
-and five minutes for questions. The suggested timings below total approximately
-eight minutes and include the live interaction. Rehearse and divide speaking
-roles as a team. Open the slide PDF and a Python interpreter from the project
+and five minutes for questions. The suggested timings below total approximately eight minutes and 20 seconds
+and include the live interaction. Rehearse, shorten where needed to fit the
+eight-minute limit, and divide speaking roles as a team. Open the slide PDF and a Python interpreter from the project
 root before the demonstration.
 
 \section*{Slide 1: Title (0:15)}
@@ -53,7 +53,7 @@ columns and considers whose turn comes next.
 Both search agents can use either heuristic. They use the same move order and
 terminal scores. A depth of two means one move by each player.
 
-\section*{Slide 5: Winning position (1:10)}
+\section*{Slide 5: Winning position (1:00)}
 In a Python interpreter started from the project root, run:
 \begin{verbatim}
 from experiments.positions import replay_opening
@@ -73,7 +73,7 @@ Expected: \texttt{Chosen column: 0}, followed by \texttt{MAX has won.} Ask
 the audience to identify the winning move before revealing the result if time
 allows.
 
-\section*{Slide 6: Blocking a threat (0:55)}
+\section*{Slide 6: Blocking a threat (0:45)}
 Continue in the same interpreter:
 \begin{verbatim}
 game = replay_opening([0, 1, 0, 1, 2, 1])
@@ -91,7 +91,7 @@ Expected: \texttt{Blocking column: 1}. The printed board shows player 1's disc
 above player 2's three discs. A block does not always save the game: an opponent
 could have winning threats in more than one column.
 
-\section*{Slide 7: Matched search (1:00)}
+\section*{Slide 7: Matched search (0:55)}
 Compare the searches on a fresh empty board:
 \begin{verbatim}
 from c4 import Game
@@ -112,31 +112,51 @@ The returned \texttt{SearchResult} also reports terminal and heuristic leaves
 and cutoffs. Both searches operate on copies, so the displayed input game is
 unchanged.
 
-\section*{Slide 8: Validation and results (1:00)}
-``The round robin used 100 openings and swapped seats, giving 200 games per
-pair and 1,200 games overall. At depth 3 using the basic heuristic, each search
-agent recorded 183 wins, 12 losses, and 5 draws against the rule-based agent.
+\section*{Slide 8: Round robin and tactical results (1:30)}
+``So, how did we test the agents? We ran a round-robin tournament. For each
+pair of agents, we started from 100 starting positions. We played two games
+from each opening, swapping which agent played each player role. That gave us
+200 games per matchup, totaling 1,200 games overall.
 
-The matched benchmark covered 106 boards, depths 1 through 4, both heuristics,
-and five repetitions: 4,240 matched pairs. Every pair agreed on move and score.
-At depth 4 with basic evaluation, alpha-beta visited 87.3 percent fewer nodes in
-aggregate. Tactical tests covered 12 immediate wins and 12 blocks. Rule-based
-chose an acceptable move in all 24; each depth-3 search configuration chose an
-immediate win in 9 of 12 and a valid block in all 12.''
+Looking at the results, the search agents won most of their games against both
+the random and rule-based agents. But what's interesting is that when minimax
+and alpha-beta played each other, they each won 97 games, with 6 draws.
 
-\section*{Slide 9: Threat-aware vs. basic at the same depth (1:10)}
-``This chart compares threat-aware with basic at the same depth, using
-alpha-beta. Each row contains 200 games from 100 openings with seats swapped.
-A win earns one point and a draw half a point. Threat-aware's score rate goes
-from 72.75 percent at depth 1 to 49.25 percent at depth 4 on these openings.
-Its median decision time was roughly twice basic's within each matchup.
+That makes sense because they use the same evaluation and search depth. So the
+bigger difference between them isn't necessarily \emph{what move they choose},
+but how much work they do to find it. We'll look at that in a moment.
 
-For depth comparisons, we also tested every pair of depths from 1 to 4 under
-each heuristic. More depth did not win every matchup: for basic evaluation,
-depth 3 scored 48.5 percent against depth 2, while depth 4 scored 70.5 percent
-against depth 3. These results describe this sample, not all possible boards.''
+We also wanted to see how the agents handle specific situations. So, we gave
+them 12 positions where they could win right away and 12 where they needed to
+block an opponent.
 
-\section*{Slide 10: Limitations and transition to questions (0:45)}
+The rule-based agent got all 24. But surprisingly, the search agents only took
+the immediate win in 9 out of 12 positions, even though they found all the
+blocks.
+
+Looking closer, we found that in one of those positions, the search agents
+chose a move that would lead to a win a little later.''
+
+\section*{Slide 9: Matched search (0:40)}
+``To see how much work alpha-beta saves, we compared it with minimax using the
+same boards and settings.
+
+Unsurprisingly, across all 4,240 comparisons, they chose the same move and
+score. At depth 1, they visited the same number of positions. At depth 4 with
+the basic heuristic, alpha-beta visited \textbf{87.3\% fewer positions} and was
+much faster.''
+
+\section*{Slide 10: Comparing heuristics and search depths (0:55)}
+``On the left, we compare the heuristics at the same depth. Threat-aware scored
+about 73 percent at depth 1, but about 49 percent at depth 4. One possible
+reason is that looking further ahead changes how useful its threat scoring is.
+It also took roughly twice as long per decision.
+
+On the right, we keep the heuristic the same and compare different search
+depths. More depth didn't always do better: with the basic heuristic, depth 3
+scored 48.5 percent against depth 2.''
+
+\section*{Slide 11: Limitations and transition to questions (0:35)}
 ``The openings and tactical cases cover a small part of the game. The two
 games from each opening are related. Timing depends on the machine, Python
 version, and implementation, and two comparisons were recorded in a different
