@@ -1,0 +1,184 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\begin{document}
+\begin{center}
+{\Large\bfseries Connect 4 Demonstration: Presenter Script}\\
+COMP 3106 A -- Aaryan Biradar, Anushka Tankala, Isaac Cervantes Garcia
+\end{center}
+
+\textbf{Plan.} The course allocates up to eight minutes for the implementation
+and five minutes for questions. The suggested timings below total approximately
+eight minutes and include the live interaction. Rehearse and divide speaking
+roles as a team. Open the slide PDF and a Python interpreter from the project
+root before the demonstration.
+
+\section*{Slide 1: Title (0:15)}
+``Our project compares four agents in Connect 4. We study how search depth,
+alpha-beta pruning, and board evaluation affect decisions and computational cost.''
+
+\section*{Slide 2: How to play Connect 4 (0:25)}
+``Connect 4 uses a six-row, seven-column board. Players alternate dropping a
+disc into a column; the disc lands in the lowest open space. A player wins with
+four connected discs horizontally, vertically, or diagonally. The gravity
+constraint matters because an empty cell is not necessarily playable yet.''
+
+\section*{Slide 3: Our project goal (0:20)}
+``Our goal is to compare agent performance on a shared engine, and to examine the
+cost of different search and evaluation settings. We measure game outcomes,
+immediate tactical choices, positions visited, and decision time.''
+
+\section*{Slide 4: Agents and board evaluation (1:00)}
+\textbf{Random:} Chooses uniformly from the legal columns.
+
+\textbf{Rule-based:} Takes an immediate win, otherwise blocks an immediate
+opponent win, and otherwise prefers the centre.
+
+\textbf{Minimax:} Searches possible moves to a chosen depth and evaluates the
+resulting positions.
+
+\textbf{Alpha-beta:} Uses the same search settings as minimax while pruning
+branches that cannot change the chosen result.
+
+\textbf{Basic heuristic:} Scores centre control and open four-cell windows.
+
+\textbf{Threat-aware heuristic:} Adds to the basic score for playable winning
+columns and considers whose turn comes next.
+
+Both search agents can use either heuristic. They use the same move order and
+terminal scores. A depth of two means one move by each player.
+
+\section*{Slide 5: Winning position (1:10)}
+In a Python interpreter started from the project root, run:
+\begin{verbatim}
+from experiments.positions import replay_opening
+from c4.agents import rule_based_move
+game = replay_opening([0, 1, 0, 1, 0, 2])
+game.print_board(".", "X", "O")
+move = rule_based_move(game)
+print("Chosen column:", move)
+game.play(move)
+\end{verbatim}
+
+``Player 1 has three discs in column 0. The agent checks for its own immediate
+win before considering a block, so it selects column 0. The engine applies the
+move and reports a win.''
+
+Expected: \texttt{Chosen column: 0}, followed by \texttt{MAX has won.} Ask
+the audience to identify the winning move before revealing the result if time
+allows.
+
+\section*{Slide 6: Blocking a threat (0:55)}
+Continue in the same interpreter:
+\begin{verbatim}
+game = replay_opening([0, 1, 0, 1, 2, 1])
+game.print_board(".", "X", "O")
+move = rule_based_move(game)
+print("Blocking column:", move)
+game.play(move)
+game.print_board(".", "X", "O")
+\end{verbatim}
+
+``Here player 2 has three discs in column 1. Player 1 has no immediate win, so
+the rule-based agent chooses column 1 to block the opponent.''
+
+Expected: \texttt{Blocking column: 1}. The printed board shows player 1's disc
+above player 2's three discs. A block does not always save the game: an opponent
+could have winning threats in more than one column.
+
+\section*{Slide 7: Matched search (1:00)}
+Compare the searches on a fresh empty board:
+\begin{verbatim}
+from c4 import Game
+from c4.search import search_minimax, search_alpha_beta
+game = Game()
+plain = search_minimax(game, depth=2)
+pruned = search_alpha_beta(game, depth=2)
+print("Minimax:", plain)
+print("Alpha-beta:", pruned)
+\end{verbatim}
+
+``We hold the board, depth, evaluator, and move order fixed. Both searches
+return column 3 and score $-3$ at depth 2. In this example minimax visits 57
+positions and alpha-beta visits 21. This is one demonstration of pruning; the
+larger benchmark repeats the comparison across many positions.''
+
+The returned \texttt{SearchResult} also reports terminal and heuristic leaves
+and cutoffs. Both searches operate on copies, so the displayed input game is
+unchanged.
+
+\section*{Slide 8: Validation and results (1:00)}
+``The round robin used 100 openings and swapped seats, giving 200 games per
+pair and 1,200 games overall. At depth 3 using the basic heuristic, each search
+agent recorded 183 wins, 12 losses, and 5 draws against the rule-based agent.
+
+The matched benchmark covered 106 boards, depths 1 through 4, both heuristics,
+and five repetitions: 4,240 matched pairs. Every pair agreed on move and score.
+At depth 4 with basic evaluation, alpha-beta visited 87.3 percent fewer nodes in
+aggregate. Tactical tests covered 12 immediate wins and 12 blocks. Rule-based
+chose an acceptable move in all 24; each depth-3 search configuration chose an
+immediate win in 9 of 12 and a valid block in all 12.''
+
+\section*{Slide 9: Threat-aware vs. basic at the same depth (1:10)}
+``This chart compares threat-aware with basic at the same depth, using
+alpha-beta. Each row contains 200 games from 100 openings with seats swapped.
+A win earns one point and a draw half a point. Threat-aware's score rate goes
+from 72.75 percent at depth 1 to 49.25 percent at depth 4 on these openings.
+Its median decision time was roughly twice basic's within each matchup.
+
+For depth comparisons, we also tested every pair of depths from 1 to 4 under
+each heuristic. More depth did not win every matchup: for basic evaluation,
+depth 3 scored 48.5 percent against depth 2, while depth 4 scored 70.5 percent
+against depth 3. These results describe this sample, not all possible boards.''
+
+\section*{Slide 10: Limitations and transition to questions (0:45)}
+``The openings and tactical cases cover a small part of the game. The two
+games from each opening are related. Timing depends on the machine, Python
+version, and implementation, and two comparisons were recorded in a different
+environment. Further work could expand the positions, depths, and heuristic
+weights. We are happy to take questions.''
+
+\section*{Question preparation: methods}
+\textbf{Why can alpha-beta reduce work without changing the result?} It prunes
+branches whose values cannot affect the minimax choice. Our comparison holds
+depth, evaluator, terminal scoring, and move order fixed.
+
+\textbf{What is a threat in this implementation?} A legal column where a disc
+would immediately complete four. A gap that a disc cannot reach yet is not an
+immediate winning column. One column is counted once even if it completes more
+than one line.
+
+\textbf{What happens at a depth cutoff?} An unfinished board is scored from the
+root player's perspective. Terminal wins and losses are $+10{,}000$ and
+$-10{,}000$; draws are zero. Equal scores retain the first move in centre-first
+order.
+
+\section*{Question preparation: validation and results}
+\textbf{Why swap seats?} It tests each agent in both player roles from the same
+opening. The two games remain related because they share that opening.
+
+\textbf{Why did search score 9/12 immediate wins?} The benchmark requires a win
+on the current move. In case \texttt{win-1-2}, column 4 leads to a later forced
+win while columns 5 and 6 win immediately. The search gives both terminal wins
+the same value and its move order can select the later win.
+
+\textbf{What is a node visit?} A position examined by search, including the
+starting board. The 87.3 percent reduction compares total visits over the matched
+positions and repetitions at basic depth 4. It is not a promise of the same
+reduction on every board.
+
+\textbf{Can the results be generalized?} They apply to the selected openings,
+agents, depths, and weights. The random agent's tactical result is an exact
+uniform-choice probability averaged over cases. Timing is sensitive to the
+hardware, workload, and software environment.
+
+\textbf{What makes the project distinct?} The particular combined comparison
+of threat-aware and basic evaluation across depths, paired play, matched
+search-cost measurements, and tactical examples. The individual techniques
+and paired-opening idea have prior work and are not claimed as inventions.
+
+\end{document}
+

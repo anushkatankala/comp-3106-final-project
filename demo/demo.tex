@@ -1,0 +1,154 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{projectblue}{RGB}{27,66,100}
+\definecolor{projectgold}{RGB}{224,164,48}
+\definecolor{projectred}{RGB}{202,76,70}
+\setbeamercolor{structure}{fg=projectblue}
+\setbeamercolor{frametitle}{bg=projectblue,fg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\title{Comparing Connect 4 Agents}
+\subtitle{Search, heuristics, and computational cost}
+\author{Aaryan Biradar \and Anushka Tankala \and Isaac Cervantes Garcia}
+\institute{COMP 3106 A -- Fall 2026}
+\date{}
+% Board coordinates use column 0 at the left and row 0 at the bottom.
+\newcommand{\board}{\fill[projectblue] (-.38,-.38) rectangle (6.38,5.38); \foreach \x in {0,...,6} {\foreach \y in {0,...,5} {\fill[white] (\x,\y) circle (.34);}} \foreach \x in {0,...,6} {\node[font=\tiny] at (\x,-.72) {\x};}}
+\newcommand{\red}[2]{\fill[projectred] (#1,#2) circle (.34);}
+\newcommand{\gold}[2]{\fill[projectgold] (#1,#2) circle (.34);}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{How to play Connect 4}
+\begin{columns}[c,onlytextwidth]
+\column{.49\textwidth}
+\Large Drop a disc
+\vspace{.6em}
+\\ Connect four to win
+\vspace{1em}
+\\ \normalsize Horizontal $\bullet$ vertical $\bullet$ diagonal
+\column{.47\textwidth}\centering
+\begin{tikzpicture}[scale=.53]
+\board
+\red{0}{0}\gold{1}{0}\red{1}{1}\gold{2}{0}\gold{2}{1}\red{2}{2}\gold{3}{0}\gold{3}{1}\gold{3}{2}\red{3}{3}
+\draw[white,line width=2pt] (-.1,-.1) -- (3.1,3.1);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Our project goal}
+\centering
+\Large How do agents' \textbf{decisions} and \textbf{costs} change?
+\vspace{1.4em}
+
+\begin{tikzpicture}[font=\normalsize,box/.style={draw=projectblue!40,rounded corners,fill=projectblue!5,minimum width=3.5cm,minimum height=1.3cm,align=center}]
+\node[box] at (0,0) {Search depth};
+\node[box] at (4.2,0) {Pruning};
+\node[box] at (8.4,0) {Board evaluation};
+\end{tikzpicture}
+\vspace{1.2em}
+
+\small Game outcomes $\bullet$ tactical choices $\bullet$ positions visited $\bullet$ decision time
+\end{frame}
+
+\begin{frame}{Agents and board evaluation}
+\centering
+\begin{tikzpicture}[font=\small, box/.style={draw=projectblue,rounded corners,fill=projectblue!8,minimum width=2.6cm,minimum height=.9cm,align=center}, arr/.style={-{Stealth},thick,projectblue}]
+\node[box] (random) at (0,2) {Random};
+\node[box] (rule) at (3.5,2) {Rule-based};
+\node[box] (mini) at (7,2) {Minimax};
+\node[box] (alpha) at (10.5,2) {Alpha-beta};
+\node[font=\scriptsize,align=center] at (0,1.2) {legal move};
+\node[font=\scriptsize,align=center] at (3.5,1.2) {win $\rightarrow$ block $\rightarrow$ centre};
+\node[draw=projectgold,rounded corners,fill=projectgold!14,minimum width=5.3cm,minimum height=.8cm] (eval) at (8.75,-.1) {Basic \quad / \quad Threat-aware};
+\draw[arr] (mini.south) -- (7,.65) -| (eval.north west);
+\draw[arr] (alpha.south) -- (10.5,.65) -| (eval.north east);
+\node[font=\scriptsize] at (8.75,-.85) {same depth, move order and terminal scores};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Live demonstration: winning position}
+\begin{columns}[c,onlytextwidth]
+\column{.5\textwidth}\centering
+\begin{tikzpicture}[scale=.53]
+\board \red{0}{0}\red{0}{1}\red{0}{2}\gold{1}{0}\gold{1}{1}\gold{2}{0}
+
+\end{tikzpicture}
+\column{.45\textwidth}
+\Large Player 1 to move
+\vspace{.8em}
+\normalsize\\ Which column wins now?
+\vspace{1em}\\ \textcolor{projectred}{\textbf{Live: rule-based agent}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Live demonstration: blocking a threat}
+\begin{columns}[c,onlytextwidth]
+\column{.5\textwidth}\centering
+\begin{tikzpicture}[scale=.53]
+\board \red{0}{0}\red{0}{1}\red{2}{0}\gold{1}{0}\gold{1}{1}\gold{1}{2}
+
+\end{tikzpicture}
+\column{.45\textwidth}
+\Large Player 1 to move
+\vspace{.8em}
+\normalsize\\ Where should the agent block?
+\vspace{1em}\\ \textcolor{projectred}{\textbf{Live: rule-based agent}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Live demonstration: matched search}
+\centering
+\large Same board \quad $\bullet$ \quad Same depth \quad $\bullet$ \quad Same heuristic
+\vspace{1.1em}
+\begin{tikzpicture}[font=\large]
+\node[draw=projectblue,rounded corners,fill=projectblue!8,minimum width=4cm,minimum height=1.3cm,align=center] at (0,0) {Minimax};
+\node[draw=projectblue,rounded corners,fill=projectblue!8,minimum width=4cm,minimum height=1.3cm,align=center] at (6,0) {Alpha-beta};
+\node[font=\normalsize] at (3,0) {vs.};
+\node[font=\normalsize] at (3,-1.3) {Compare move, score and positions visited};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Validation and results}
+\centering
+\begin{tikzpicture}[font=\small,metric/.style={draw=projectblue!35,rounded corners,fill=projectblue!5,minimum width=4.1cm,minimum height=2.1cm,align=center}]
+\node[metric] at (0,0) {{\LARGE\bfseries 1,200}\\[.4em] round-robin games};
+\node[metric] at (4.8,0) {{\LARGE\bfseries 4,240}\\[.4em] matched search pairs\\[-.1em] {\scriptsize same move and score}};
+\node[metric] at (9.6,0) {{\LARGE\bfseries 87.3\%}\\[.4em] fewer nodes with alpha-beta\\[-.1em] {\scriptsize basic heuristic, depth 4}};
+\end{tikzpicture}
+\vspace{1.1em}
+\\ \small 100 openings $\bullet$ swapped seats $\bullet$ 24 tactical positions
+\end{frame}
+
+\begin{frame}{Threat-aware vs. basic at the same depth}
+\begin{columns}[c,onlytextwidth]
+\column{.7\textwidth}
+\begin{tikzpicture}[x=.085cm,y=.70cm,font=\small]
+\draw[-{Stealth}] (0,0) -- (105,0) node[right] {\%};
+\foreach \v in {0,25,50,75,100} {\draw[projectblue!15] (\v,0) -- (\v,4.7); \node[below,font=\scriptsize] at (\v,0) {\v};}
+\foreach \y/\val/\label in {4/72.75/72.75,3/57.75/57.75,2/54/54.00,1/49.25/49.25} {\fill[projectblue] (0,\y-.28) rectangle (\val,\y+.28); \node[right] at (\val,\y) {\label\%};}
+\foreach \y/\depth in {4/1,3/2,2/3,1/4} {\node[left] at (0,\y) {\depth};}
+\node[rotate=90,font=\scriptsize] at (-14,2.5) {Search depth};
+\draw[projectgold,thick,dashed] (50,0) -- (50,4.7);
+\end{tikzpicture}
+\column{.28\textwidth}
+\large Score rate varies with depth
+\vspace{1em}
+\\ \footnotesize 200 games per depth; draw = half a point. Dashed line: 50\%.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Limitations and questions}
+\centering
+\begin{tikzpicture}[font=\large,box/.style={draw=projectblue!40,rounded corners,fill=projectblue!5,minimum width=3.6cm,minimum height=1.5cm,align=center}]
+\node[box] at (0,0) {Selected\\positions};
+\node[box] at (4.3,0) {Paired\\openings};
+\node[box] at (8.6,0) {Timing\\conditions};
+\end{tikzpicture}
+\vspace{2em}
+\\ \Large Questions?
+\end{frame}
+\end{document}
+
