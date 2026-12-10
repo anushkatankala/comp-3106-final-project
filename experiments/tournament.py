@@ -152,18 +152,8 @@ def write_rows(path: Path, rows: list[dict]) -> None:
         writer.writeheader()
         writer.writerows(rows)
 
-# helper for game recording
-def build_game_record(seat_1: str, seat_2: str, moves: list[int], opening: list[int] | tuple[int, ...] = ()) -> dict:
-    return {"seat_1": seat_1, "seat_2": seat_2, "opening": list(opening), "moves": moves}
-
 # runs the scheduled games using other funcs made here
-def run_tournament(openings_path: Path, agents: list[Agent], seed: int, output: Path, limit: int | None = None, record_every: int | none = None) -> int:
-    if record_every is not None and record_every < 1:
-        raise ValueError("record_every must be a positive integer")
-    
-    recordings_dir = Path("results") / "recordings"
-    if record_every is not None:
-        recordings_dir.mkdir(parents=True, exist_ok=True)
+def run_tournament(openings_path: Path, agents: list[Agent], seed: int, output: Path, limit: int | None = None) -> int:
 
     # loads openings and makes schedule
     openings_file = openings_path.read_bytes()
@@ -202,7 +192,6 @@ def run_tournament(openings_path: Path, agents: list[Agent], seed: int, output: 
     games, decisions = [], []
     try:
         # play every scheduled match
-        match_index = 0
         for match in matches:
             first_seed = match.seed_for(match.first, seed)
             second_seed = match.seed_for(match.second, seed)
@@ -226,18 +215,6 @@ def run_tournament(openings_path: Path, agents: list[Agent], seed: int, output: 
                     "heuristic_leaves": stats.heuristic_leaves if stats else None,
                     "cutoffs": stats.cutoffs if stats else None,
                 })
-            # records game every record_every matches
-            if record_every is not None and match_index % record_every == 0:
-                record = build_game_record(
-                    seat_1=match.first.id,
-                    seat_2=match.second.id,
-                    opening=match.opening.moves,
-                    moves=[decision.move for decision in result.decisions],
-                )
-                (recordings_dir / f"{match.id}.json").write_text(
-                    json.dumps(record, indent=2) + "\n", encoding="utf-8"
-                )
-                match_index += 1
 
         # at end of games, saves info
         write_rows(output / "games.csv", games)
@@ -261,7 +238,6 @@ def main():
     parser.add_argument("--compare", choices=("round-robin", "heuristics", "depths"), default="round-robin")
     parser.add_argument("--other-depth", type=int, choices=range(1, 43), default=4)
     parser.add_argument("--heuristic", choices=("basic", "threat-aware"), default="basic")
-    parser.add_argument("--record-every", type=int)
     args = parser.parse_args()
 
     if args.compare == "heuristics":
@@ -272,7 +248,7 @@ def main():
         agents = [Agent("random"), Agent("rule-based"), Agent("minimax", args.depth),
                   Agent("alpha-beta", args.depth)]
     try:
-        count = run_tournament(args.openings, agents, args.seed, args.output_dir, args.limit, record_every=args.record_every)
+        count = run_tournament(args.openings, agents, args.seed, args.output_dir, args.limit)
     except (ValueError, OSError) as error:
         parser.error(str(error))
     print(f"Saved {count} games to {args.output_dir}")
