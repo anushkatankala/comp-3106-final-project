@@ -1,4 +1,5 @@
 """Minimal Connect Four replay viewer for recorded match JSON files."""
+#Use with python replay_gui.py <path-to-json-file-containing-recording>
 
 import argparse
 import json
