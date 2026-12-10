@@ -1,0 +1,3 @@
+matchup,agent,games,wins,losses,draws,win_rate,score_rate,seat_1_wins,seat_1_losses,seat_1_draws,seat_2_wins,seat_2_losses,seat_2_draws,timed_decisions,median_ms
+alpha-beta-basic-d1__alpha-beta-basic-d2,alpha-beta-basic-d1,200,34,163,3,0.17,0.1775,16,82,2,18,81,1,1696,0.41355
+alpha-beta-basic-d1__alpha-beta-basic-d2,alpha-beta-basic-d2,200,163,34,3,0.815,0.8225,81,18,1,82,16,2,1761,1.3783
