@@ -1,6 +1,7 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme{Madrid}
 \usepackage{tikz}
+\usepackage{booktabs}
 \usetikzlibrary{arrows.meta,positioning}
 \definecolor{projectblue}{RGB}{27,66,100}
 \definecolor{projectgold}{RGB}{224,164,48}
@@ -21,36 +22,38 @@
 \begin{document}
 \begin{frame}\titlepage\end{frame}
 
-\begin{frame}{How to play Connect 4}
+\begin{frame}{What is Connect 4?}
 \begin{columns}[c,onlytextwidth]
-\column{.49\textwidth}
-\Large Drop a disc
-\vspace{.6em}
-\\ Connect four to win
-\vspace{1em}
-\\ \normalsize Horizontal $\bullet$ vertical $\bullet$ diagonal
-\column{.47\textwidth}\centering
+\column{.48\textwidth}
+\Large 6 rows $\times$ 7 columns
+\vspace{.8em}
+
+Discs fall to the lowest open space
+\vspace{.8em}
+
+\textbf{Connect four to win}
+\column{.48\textwidth}\centering
 \begin{tikzpicture}[scale=.53]
 \board
-\red{0}{0}\gold{1}{0}\red{1}{1}\gold{2}{0}\gold{2}{1}\red{2}{2}\gold{3}{0}\gold{3}{1}\gold{3}{2}\red{3}{3}
+\red{0}{0}\gold{1}{0}\red{1}{1}\gold{2}{0}\gold{2}{1}\red{2}{2}\gold{3}{0}\gold{3}{1}\gold{3}{2}\red{3}{3}\red{4}{0}\red{5}{0}\red{6}{0}
 \draw[white,line width=2pt] (-.1,-.1) -- (3.1,3.1);
 \end{tikzpicture}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Our project goal}
+\begin{frame}{What is our goal?}
 \centering
-\Large How do agents' \textbf{decisions} and \textbf{costs} change?
-\vspace{1.4em}
+\Large Compare how our four agents play
+\vspace{1.1em}
 
-\begin{tikzpicture}[font=\normalsize,box/.style={draw=projectblue!40,rounded corners,fill=projectblue!5,minimum width=3.5cm,minimum height=1.3cm,align=center}]
+\normalsize How do these affect their choices and cost?
+\vspace{.9em}
+
+\begin{tikzpicture}[font=\normalsize,box/.style={draw=projectblue!40,rounded corners,fill=projectblue!5,minimum width=3.5cm,minimum height=1.1cm,align=center}]
 \node[box] at (0,0) {Search depth};
 \node[box] at (4.2,0) {Pruning};
 \node[box] at (8.4,0) {Board evaluation};
 \end{tikzpicture}
-\vspace{1.2em}
-
-\small Game outcomes $\bullet$ tactical choices $\bullet$ positions visited $\bullet$ decision time
 \end{frame}
 
 \begin{frame}{Agents and board evaluation}
@@ -112,14 +115,53 @@
 \end{frame}
 
 \begin{frame}{Validation and results}
-\centering
-\begin{tikzpicture}[font=\small,metric/.style={draw=projectblue!35,rounded corners,fill=projectblue!5,minimum width=4.1cm,minimum height=2.1cm,align=center}]
-\node[metric] at (0,0) {{\LARGE\bfseries 1,200}\\[.4em] round-robin games};
-\node[metric] at (4.8,0) {{\LARGE\bfseries 4,240}\\[.4em] matched search pairs\\[-.1em] {\scriptsize same move and score}};
-\node[metric] at (9.6,0) {{\LARGE\bfseries 87.3\%}\\[.4em] fewer nodes with alpha-beta\\[-.1em] {\scriptsize basic heuristic, depth 4}};
-\end{tikzpicture}
-\vspace{1.1em}
-\\ \small 100 openings $\bullet$ swapped seats $\bullet$ 24 tactical positions
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\textbf{Round robin} \hfill {\scriptsize 200 games per matchup}
+\vspace{.3em}
+
+\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Matchup & Wins & Losses & Draws \\
+\midrule
+Rule-based vs. random & 198 & 1 & 1 \\
+Minimax vs. random & 200 & 0 & 0 \\
+Alpha-beta vs. random & 199 & 1 & 0 \\
+Minimax vs. rule-based & 183 & 12 & 5 \\
+Alpha-beta vs. rule-based & 183 & 12 & 5 \\
+Alpha-beta vs. minimax & 97 & 97 & 6 \\
+\bottomrule
+\end{tabular}
+
+\vspace{.4em}
+{\scriptsize Outcomes are for the first agent; search uses depth 3 and basic evaluation.}
+\column{.45\textwidth}
+\textbf{Matched search} \hfill {\scriptsize 4,240 pairs}
+\vspace{.3em}
+
+\scriptsize
+\begin{tabular}{lr}
+\toprule
+Same move and score & 4,240 / 4,240 \\
+Basic, depth 4: fewer nodes & 87.3\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\normalsize\textbf{Tactical positions} \hfill {\scriptsize 12 of each}
+\vspace{.3em}
+
+\scriptsize
+\begin{tabular}{lrr}
+\toprule
+Agent & Wins & Blocks \\
+\midrule
+Rule-based & 12 / 12 & 12 / 12 \\
+Depth-3 search (each) & 9 / 12 & 12 / 12 \\
+\bottomrule
+\end{tabular}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Threat-aware vs. basic at the same depth}
@@ -151,4 +193,6 @@
 \\ \Large Questions?
 \end{frame}
 \end{document}
+
+
 
