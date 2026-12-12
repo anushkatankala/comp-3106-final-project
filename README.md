@@ -29,5 +29,3 @@ right arrow keys to step through its moves.
   search settings, and experiment commands.
 - [Experiment results and reproducibility instructions](docs/final-experiments.md)
   for the tournament, search benchmark, and tactical examples.
-- [Project proposal](docs/proposal/project_proposal.pdf) for the research
-  questions and validation plan.

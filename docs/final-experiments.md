@@ -1,6 +1,6 @@
 # Final Connect Four experiments
 
-These experiments follow the [proposal's validation plan](proposal/project_proposal.tex).
+These experiments follow the project's validation plan.
 The round robin measures complete games, the matched search benchmark measures
 the cost of pruning, and the tactical benchmark checks immediate decisions.
 
