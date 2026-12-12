@@ -118,10 +118,3 @@ half per draw). The CSV summary also includes results by seat and median
 decision time. Tactical evaluation reports success separately for wins and
 blocks. The random agent's tactical score is its exact probability of
 choosing an acceptable column under uniform play.
-
-## To-Do:
-- More testing
-- Add graphical display
-- Optimize the code (it's rather botched together)
-
-Maybe try rewriting this in C++? Either as a python library or as a standalone program. Either way, it will improve performance when we need to simulate hundreds of games.
