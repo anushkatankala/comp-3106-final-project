@@ -76,22 +76,21 @@ pruning principles beyond strict alternating move search to games with simultane
 moves~\cite{saffidine2021}. These studies motivate our comparison of minimax and 
 alpha-beta under the similar search conditions.
 
-Prior work has also used Connect 4 to study game-playing methods. Rivest
-compared a min/max approximation method with alpha-beta minimax in Connect 4
-and considered both search effort and computational cost~\cite{rivest1987}.
-This is relevant to our project because it illustrates that reducing the amount
-of search does not necessarily reduce decision time by the same proportion when
-methods have different computational overhead. Around the same time, Allis
-developed a knowledge-based approach using threat and board-structure rules to
-solve Connect 4~\cite{allis1988}, highlighting the role of explicit threat
+Rivest compared a Conenct 4 specific min/max approximation method with a Connect
+4 specific alpha-beta minimax and considered both search effort and computational
+cost~\cite{rivest1987}. This is relevant to our project because it illustrates
+that reducing the amount of search does not necessarily reduce decision time by
+the same proportion when methods have different computational overhead. Around the
+same time, Allis developed a knowledge-based approach using threat and board-structure
+rules to solve Connect 4~\cite{allis1988}, highlighting the role of explicit threat
 analysis in the game.
 
 More recent work by Bj\"ornsson, J\'onsson, and J\'onsson studied self-play
-training for AlphaZero-style agents in Connect 4 and Breakthrough. Their
-evaluation used saved Connect 4 opening positions and games in both player
-roles~\cite{bjornsson2023}. While their work focuses on learned agents, it
-provides a precedent for evaluating game-playing methods from shared starting
-positions with player roles exchanged.
+training for AlphaZero-style agents in both Connect 4 and a similar game,
+Breakthrough. Their evaluation used saved Connect 4 opening positions and
+games in both player roles~\cite{bjornsson2023}. While their work focuses on
+learned agents, it provides a precedent for evaluating game-playing methods
+from shared starting positions with player roles exchanged.
 
 Our project focuses on a smaller set of interpretable agents and compares their
 behaviour in a common Connect 4 environment. In addition to comparing minimax
@@ -384,7 +383,7 @@ lookahead as the sole cause.
 The matched search comparison showed that alpha-beta and minimax selected the
 same moves and returned the same scores for every tested configuration.
 Alpha-beta examined fewer positions at depths 2 through 4. This is consistent
-with the purpose of pruning described by Knuth and Moore~\cite{knuth1975}:
+with the purpose of pruning as described by Knuth and Moore~\cite{knuth1975}:
 reducing search work while preserving the minimax result. The measurements also
 show why both node counts and time matter, as discussed by Rivest~\cite{rivest1987}.
 A more expensive evaluation can increase decision time even when pruning
@@ -392,15 +391,14 @@ reduces the number of positions examined.
 
 Allis's knowledge-based analysis of Connect~4 emphasizes that threats are not
 uniform: whether a threat can be realized depends on square playability, turn
-order and \emph{zugzwang}, and how answering one threat affects other
-threats~\cite{allis1988}. Our threat-aware heuristic captures a simplified slice
-of this idea by rewarding playable immediate winning columns and weighting the
-side to move. Its score rate against the basic heuristic declined
-across the four tested depths, from 72.75\% at depth~1 to 49.25\% at depth 4,
-while taking roughly twice as long per decision in each matchup. These
-observations suggest that the value and cost of the additional threat features
-depend on the search setting and depth, and do not establish a general trend
-over all positions or untested depths.
+order, forced moves, and how answering one threat affects other threats~\cite{allis1988}.
+Our threat-aware heuristic captures a simplified version of this idea by rewarding
+playable immediate winning columns and weighting the side to move. Its score rate
+against the basic heuristic declined across the four tested depths, from 72.75\%
+at depth~1 to 49.25\% at depth 4, while taking roughly twice as long per decision
+in each matchup. These observations suggest that the value and cost of the
+additional threat features depend on the search setting and depth, and do not
+establish a general trend over all positions or untested depths.
 
 The depth matchups likewise show that more search did not improve every
 head-to-head result: basic depth 3 scored slightly below depth 2, while depth 4
