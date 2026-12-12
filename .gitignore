@@ -8,3 +8,7 @@ __pycache__/
 *.out
 *.synctex.gz
 docs/project_context.md
+
+# Keep the local presentation script out of Git
+demo/presenter_script.tex
+demo/presenter_script.pdf
