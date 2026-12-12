@@ -22,6 +22,10 @@ python -B -m experiments.analyze_tournament --run-dir results/final-round-robin 
 python -B -m experiments.tournament --compare heuristics --depth 3 --seed 3106 --output-dir results/final-heuristics
 python -B -m experiments.analyze_tournament --run-dir results/final-heuristics --output results/final-heuristics/summary.csv
 
+# Use a new output directory for the depth-4 heuristic rerun.
+python -B -m experiments.tournament --compare heuristics --depth 4 --seed 3106 --openings experiments/data/openings-v1.json --output-dir results/rerun-heuristics-d4
+python -B -m experiments.analyze_tournament --run-dir results/rerun-heuristics-d4 --output results/rerun-heuristics-d4/summary.csv
+
 python -B -m experiments.tournament --compare depths --depth 2 --other-depth 4 --heuristic basic --seed 3106 --output-dir results/final-depths
 python -B -m experiments.analyze_tournament --run-dir results/final-depths --output results/final-depths/summary.csv
 
@@ -34,6 +38,8 @@ python -B -m experiments.benchmark_search --openings experiments/data/openings-v
   basic heuristic at depth 3.
 - **Heuristic comparison:** 200 games of basic vs. threat-aware alpha-beta at
   depth 3.
+- **Depth-4 heuristic comparison:** 200 more games of basic vs. threat-aware
+  alpha-beta, using the same 100 openings with seats swapped.
 - **Depth comparison:** 200 games of basic alpha-beta at depth 2 vs. depth 4.
 - **Tactics:** 12 immediate-win cases and 12 required blocks, each scored for
   both baselines and four depth-3 search configurations.
@@ -87,6 +93,41 @@ decision took 9.92 ms compared with 4.93 ms for basic. This is a modest
 playing advantage on the chosen openings at about twice the median
 decision time in this matchup. See the [heuristic summary](../results/final-heuristics/summary.csv).
 
+## Basic versus threat-aware at depth 4
+
+The depth-4 matchup is part of the [expanded comparisons](expanded-comparisons.md).
+Both agents used alpha-beta and played both sides of the same 100 openings as
+the depth-3 matchup. The analyzer verified all 200 games in each run. The
+[depth-4 manifest](../results/expanded-comparisons/heuristics-d4/run.json)
+records revision `53ab15d`, Python 3.12.10, and tracked changes in the report
+files, as described in the expanded comparison run notes.
+
+| Depth | Threat-aware wins | Basic wins | Draws | Threat-aware score rate | Threat-aware median ms | Basic median ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 104 | 88 | 8 | 54.00% | 9.92 | 4.93 |
+| 4 | 88 | 91 | 21 | 49.25% | 31.71 | 15.73 |
+
+Threat-aware led at depth 3 and trailed by three wins at depth 4. For each
+opening, award one point per win and half a point per draw over the two
+games. At depth 3, threat-aware led on 27 openings, basic led on 18, and
+55 were even. At depth 4, threat-aware led on 22, basic led on 25, and
+53 were even. Threat-aware's median decision took about twice as long as
+basic's within each matchup. The runs used different recorded environments,
+so their absolute timings are not a controlled comparison across depths.
+
+Threat-aware's score rate fell 4.75 percentage points from depth 3 to
+depth 4. An exploratory paired bootstrap gave an approximate 95% interval
+of −13.5 to +4.0 percentage points for that change. To calculate it,
+resample 100 opening IDs with replacement 20,000 times (seed 3106),
+keeping both games and both depths together for each selected opening.
+Calculate the depth-4 minus depth-3 score rate for each resample and take
+the 2.5th and 97.5th percentiles. The interval includes zero. The edge
+seen at depth 3 did not repeat in the depth-4 sample, and these games
+leave room for uncertainty about how the edge changes with depth.
+
+See the [depth-3 heuristic results](../results/final-heuristics/summary.csv)
+and [depth-4 heuristic results](../results/expanded-comparisons/heuristics-d4/summary.csv).
+
 ## Depth 2 versus depth 4
 
 Depth 4 won 94 games, lost 93, and drew 13 against depth 2 with the basic
@@ -103,6 +144,52 @@ Each depth-3 search configuration took 9 of 12 immediate wins and blocked
 score is the average probability of choosing an acceptable column uniformly
 from the legal moves, so it does not depend on one set of random draws.
 See the [144 tactical decisions](../results/final-tactics/tactics.csv).
+
+### Successful block: rule-based prevents an immediate loss
+
+In case `block-1-1`, Player 1 (`X`) is the rule-based agent and is about
+to move. Columns are numbered from 0 on the left.
+
+```text
+0123456
+.......
+.......
+.......
+..X....
+OXXX.O.
+XXOO.OO
+```
+
+Player 2 (`O`) could drop in column 4 to complete four along the bottom
+row. Rule-based chose column 4, filling that gap with an `X`. Replaying the
+move confirmed that Player 2 had no immediate winning drop afterward.
+To reconstruct the position, replay
+`1, 3, 1, 2, 3, 5, 2, 5, 2, 6, 0, 0` from an empty board.
+See [case `block-1-1`](../results/final-tactics/tactics.csv).
+
+### Missed block: random loses on the next drop
+
+In round-robin game `random__rule-based__open-001__1`, Player 1 (`X`,
+random) faced this board before drop 9. The position replays from
+`0, 0, 4, 3, 6, 3, 0, 3`, including the opening.
+
+```text
+0123456
+.......
+.......
+.......
+X..O...
+O..O...
+X..OX.X
+```
+
+Trying each legal drop on a copy confirmed that column 3 was the only move
+that would prevent a win on the next turn. Random chose column 4 instead.
+Player 2 (`O`, rule-based) played column 3 on drop 10 and won vertically.
+Replaying column 3 for Player 1 prevented that immediate win.
+See [drops 9 and 10 in the recorded game](../results/final-round-robin/decisions.csv).
+
+### A tactical miss that still forces a win
 
 In case `win-1-2`, Player 1 (`X`) is about to move. The board is shown from
 top to bottom with zero-based column labels:
