@@ -63,20 +63,28 @@ measurements, direct comparisons of heuristic and depth settings, and tactical
 positions.
 
 \subsection{Related Work and Project Contribution}
-Game-tree search has been studied extensively as a method for selecting moves in
-two-player games. Knuth and Moore analyzed alpha-beta pruning and established
-its correctness as a way to reduce the work needed to search a game tree~\cite{knuth1975}.
-Campbell and Marsland later compared minimax search algorithms empirically,
-examining how search performance relates to properties such as the order in
-which moves are considered~\cite{campbell1983}. These studies motivate our
-comparison of minimax and alpha-beta under the same search conditions.
+Sequential two-player games with alternating moves can be modeled as extensive
+game trees~\cite{kuhn1950}, where a minimax algorithm can search for the best
+position using basic assumptions about the players~\cite{watson2002}. Alpha-beta
+pruning is an established way to reduce the work needed to search a game tree
+while remaining logically identical to minimax~\cite{knuth1975}.
+
+Minimax search algorithms have been empirically determined to have their search
+performance impacted by properties such as the order in which moves are
+considered~\cite{campbell1983}. Subsequent examination has also generalized alpha-beta
+pruning principles beyond strict alternating move search to games with simultaneous
+moves~\cite{saffidine2021}. These studies motivate our comparison of minimax and 
+alpha-beta under the similar search conditions.
 
 Prior work has also used Connect 4 to study game-playing methods. Rivest
 compared a min/max approximation method with alpha-beta minimax in Connect 4
 and considered both search effort and computational cost~\cite{rivest1987}.
 This is relevant to our project because it illustrates that reducing the amount
 of search does not necessarily reduce decision time by the same proportion when
-methods have different computational overhead.
+methods have different computational overhead. Around the same time, Allis
+developed a knowledge-based approach using threat and board-structure rules to
+solve Connect 4~\cite{allis1988}, highlighting the role of explicit threat
+analysis in the game.
 
 More recent work by Bj\"ornsson, J\'onsson, and J\'onsson studied self-play
 training for AlphaZero-style agents in Connect 4 and Breakthrough. Their
@@ -345,12 +353,14 @@ positions.
 One winning position illustrates why the search agents did not always select an
 immediate win. In case \texttt{win-1-2}, player 1 (X) is to move on the board
 in Figure~\ref{fig:tactical-board}. The column numbers run from 0 to 6.
+
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.40\linewidth]{docs/report/figures/tactical_position.pdf}
+\includegraphics[width=0.40\linewidth]{figures/tactical_position.pdf}
 \caption{Tactical position \texttt{win-1-2} before player 1's move. X is player 1 and O is player 2.}
 \label{fig:tactical-board}
 \end{figure}
+
 Player 1 could win immediately by playing column 5 or 6. The search agents
 instead selected column 4, which left two winning opportunities. The opponent
 could block one, but the other remained available on the following turn.
@@ -380,12 +390,17 @@ show why both node counts and time matter, as discussed by Rivest~\cite{rivest19
 A more expensive evaluation can increase decision time even when pruning
 reduces the number of positions examined.
 
-The threat-aware heuristic's score rate against basic declined across the
-four tested depths, from 72.75\% at depth 1 to 49.25\% at depth 4. Its median
-decision time was approximately twice as long within each matchup. These
+Allis's knowledge-based analysis of Connect~4 emphasizes that threats are not
+uniform: whether a threat can be realized depends on square playability, turn
+order and \emph{zugzwang}, and how answering one threat affects other
+threats~\cite{allis1988}. Our threat-aware heuristic captures a simplified slice
+of this idea by rewarding playable immediate winning columns and weighting the
+side to move. Its score rate against the basic heuristic declined
+across the four tested depths, from 72.75\% at depth~1 to 49.25\% at depth 4,
+while taking roughly twice as long per decision in each matchup. These
 observations suggest that the value and cost of the additional threat features
-depend on the search setting, but they do not establish a general trend over
-all positions or untested depths.
+depend on the search setting and depth, and do not establish a general trend
+over all positions or untested depths.
 
 The depth matchups likewise show that more search did not improve every
 head-to-head result: basic depth 3 scored slightly below depth 2, while depth 4
@@ -457,7 +472,7 @@ findings hold across other Connect 4 positions.
 \section*{Implementation}
 \url{https://github.com/anushkatankala/comp-3106-final-project}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{20}
 \bibitem{knuth1975} D. E. Knuth and R. W. Moore, ``An analysis of alpha-beta
 pruning,'' \emph{Artificial Intelligence}, vol. 6, no. 4, pp. 293--326, 1975.
 \url{https://doi.org/10.1016/0004-3702(75)90019-3}
@@ -474,6 +489,22 @@ approximation,'' \emph{Artificial Intelligence}, vol. 34, no. 1, pp. 77--96,
 J\'onsson, ``Expediting self-play learning in AlphaZero-style game-playing
 agents,'' in \emph{Proceedings of ECAI 2023}, pp. 263--270, 2023.
 \url{https://doi.org/10.3233/FAIA230279}
+
+\bibitem{saffidine2021} Saffidine, A., Finnsson, H., \& Buro, M. (2021).
+Alpha-beta pruning for games with simultaneous moves. In
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence},
+26(1), 556--562. \url{https://doi.org/10.1609/aaai.v26i1.8148}
+
+\bibitem{allis1988} V. Allis, ``A knowledge-based approach of Connect-Four:
+The game is solved: White wins,'' \emph{ICGA Journal}, vol. 11, no. 4,
+p.~165, 1988. \url{https://doi.org/10.3233/ICG-1988-11410}
+
+\bibitem{kuhn1950} H.~W. Kuhn, ``Extensive games,'' \emph{Proc. Natl. Acad. Sci.
+U.S.A.}, vol.~36, no.~10, pp.~570--576, 1950.
+\url{https://doi.org/10.1073/pnas.36.10.570}
+
+\bibitem{watson2002} J. Watson, \emph{Strategy: An Introduction to Game
+Theory}. New York, NY, USA: W. W. Norton \& Company, 2002.
 \end{thebibliography}
 
 \end{document}
