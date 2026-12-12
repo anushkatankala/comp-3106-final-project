@@ -1,0 +1,3 @@
+matchup,agent,games,wins,losses,draws,win_rate,score_rate,seat_1_wins,seat_1_losses,seat_1_draws,seat_2_wins,seat_2_losses,seat_2_draws,timed_decisions,median_ms
+alpha-beta-threat-aware-d2__alpha-beta-threat-aware-d4,alpha-beta-threat-aware-d2,200,76,113,11,0.38,0.4075,45,53,2,31,60,9,2556,2.5365
+alpha-beta-threat-aware-d2__alpha-beta-threat-aware-d4,alpha-beta-threat-aware-d4,200,113,76,11,0.565,0.5925,60,31,9,53,45,2,2571,27.5879

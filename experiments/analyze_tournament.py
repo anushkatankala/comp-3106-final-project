@@ -27,7 +27,13 @@ def analyze(run_dir: Path) -> list[dict]:
 
     # checks opening file
     openings_path = run_dir / "openings.json"
-    if hashlib.sha256(openings_path.read_bytes()).hexdigest() != manifest["opening_sha256"]:
+    opening_bytes = openings_path.read_bytes()
+    # Git may change line endings on checkout. Accept either representation
+    # while still checking the complete opening file against the saved hash.
+    lf_bytes = opening_bytes.replace(b"\r\n", b"\n")
+    candidates = (opening_bytes, lf_bytes, lf_bytes.replace(b"\n", b"\r\n"))
+    hashes = {hashlib.sha256(data).hexdigest() for data in candidates}
+    if manifest["opening_sha256"] not in hashes:
         raise ValueError("Opening file does not match the run manifest")
 
     # loads and validates openings
