@@ -21,8 +21,10 @@ python -B -m experiments.analyze_tournament --run-dir results/final-round-robin 
 
 python -B -m experiments.tournament --compare heuristics --depth 3 --seed 3106 --output-dir results/final-heuristics
 python -B -m experiments.analyze_tournament --run-dir results/final-heuristics --output results/final-heuristics/summary.csv
-python -B -m experiments.tournament --compare heuristics --depth 4 --seed 3106 --openings experiments/data/openings-v1.json --output-dir results/final-heuristics-depth4
-python -B -m experiments.analyze_tournament --run-dir results/final-heuristics-depth4 --output results/final-heuristics-depth4/summary.csv
+
+# Use a new output directory for the depth-4 heuristic rerun.
+python -B -m experiments.tournament --compare heuristics --depth 4 --seed 3106 --openings experiments/data/openings-v1.json --output-dir results/rerun-heuristics-d4
+python -B -m experiments.analyze_tournament --run-dir results/rerun-heuristics-d4 --output results/rerun-heuristics-d4/summary.csv
 
 python -B -m experiments.tournament --compare depths --depth 2 --other-depth 4 --heuristic basic --seed 3106 --output-dir results/final-depths
 python -B -m experiments.analyze_tournament --run-dir results/final-depths --output results/final-depths/summary.csv
@@ -35,7 +37,9 @@ python -B -m experiments.benchmark_search --openings experiments/data/openings-v
   opening. Expect 1,200 games and 200 games per matchup. Both searches use the
   basic heuristic at depth 3.
 - **Heuristic comparison:** 200 games of basic vs. threat-aware alpha-beta at
-  depth 3 and another 200 at depth 4, using the same openings.
+  depth 3.
+- **Depth-4 heuristic comparison:** 200 more games of basic vs. threat-aware
+  alpha-beta, using the same 100 openings with seats swapped.
 - **Depth comparison:** 200 games of basic alpha-beta at depth 2 vs. depth 4.
 - **Tactics:** 12 immediate-win cases and 12 required blocks, each scored for
   both baselines and four depth-3 search configurations.
@@ -52,7 +56,7 @@ milliseconds per decision. Timing repeats are measurements on the same boards.
 
 ## Run details and round-robin results
 
-The original runs used Python 3.12.6 on Windows 11 at revision
+The runs used Python 3.12.6 on Windows 11 at revision
 `749c25c4395c6971c245bf2a9a54e85ac9ce8d25`. The tournament manifests record
 seed 3106 and no tracked source changes. All 57 unit tests passed before
 the runs. The six-board search smoke test completed with 192 timed decisions
@@ -81,26 +85,35 @@ compare those two algorithms directly.
 Raw games and decisions, the run settings, and the replayed summary are in
 [`results/final-round-robin/`](../results/final-round-robin/).
 
-## Heuristic choice at depths 3 and 4
+## Heuristic choice at depth 3
 
-Both agents used alpha-beta at the stated depth. Each run played all 100
-openings twice, swapping sides. The analyzer verified all 200 games in
-each run. The depth-4 run used revision `2b1a240` and Python 3.12.6 on
-Windows 11. Its saved opening file matches the depth-3 file byte for byte,
-and the game, search, and experiment source files match across those
-revisions.
+In the 200-game alpha-beta comparison, threat-aware beat basic 104 times,
+lost 88 times, and drew eight times. Its score rate was 54%, and its median
+decision took 9.92 ms compared with 4.93 ms for basic. This is a modest
+playing advantage on the chosen openings at about twice the median
+decision time in this matchup. See the [heuristic summary](../results/final-heuristics/summary.csv).
+
+## Basic versus threat-aware at depth 4
+
+The depth-4 matchup is part of the [expanded comparisons](expanded-comparisons.md).
+Both agents used alpha-beta and played both sides of the same 100 openings as
+the depth-3 matchup. The analyzer verified all 200 games in each run. The
+[depth-4 manifest](../results/expanded-comparisons/heuristics-d4/run.json)
+records revision `53ab15d`, Python 3.12.10, and tracked changes in the report
+files, as described in the expanded comparison run notes.
 
 | Depth | Threat-aware wins | Basic wins | Draws | Threat-aware score rate | Threat-aware median ms | Basic median ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 3 | 104 | 88 | 8 | 54.00% | 9.92 | 4.93 |
-| 4 | 88 | 91 | 21 | 49.25% | 28.24 | 13.84 |
+| 4 | 88 | 91 | 21 | 49.25% | 31.71 | 15.73 |
 
 Threat-aware led at depth 3 and trailed by three wins at depth 4. For each
 opening, award one point per win and half a point per draw over the two
 games. At depth 3, threat-aware led on 27 openings, basic led on 18, and
 55 were even. At depth 4, threat-aware led on 22, basic led on 25, and
 53 were even. Threat-aware's median decision took about twice as long as
-basic's at both depths in these runs.
+basic's within each matchup. The runs used different recorded environments,
+so their absolute timings are not a controlled comparison across depths.
 
 Threat-aware's score rate fell 4.75 percentage points from depth 3 to
 depth 4. An exploratory paired bootstrap gave an approximate 95% interval
@@ -113,7 +126,7 @@ seen at depth 3 did not repeat in the depth-4 sample, and these games
 leave room for uncertainty about how the edge changes with depth.
 
 See the [depth-3 heuristic results](../results/final-heuristics/summary.csv)
-and [depth-4 heuristic results](../results/final-heuristics-depth4/summary.csv).
+and [depth-4 heuristic results](../results/expanded-comparisons/heuristics-d4/summary.csv).
 
 ## Depth 2 versus depth 4
 
@@ -123,7 +136,7 @@ took 14.87 ms versus 1.52 ms for depth 2, about 9.8 times as long. This
 matchup shows a clear time cost and an almost even game result for these
 openings and this heuristic. See the [depth summary](../results/final-depths/summary.csv).
 
-## Tactical results and examples
+## Tactical results and example
 
 The rule-based agent got all 12 immediate wins and all 12 required blocks.
 Each depth-3 search configuration took 9 of 12 immediate wins and blocked
