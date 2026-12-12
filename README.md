@@ -10,12 +10,16 @@ Use Python 3.10 or newer. No third-party packages are required. Run these
 commands from the repository root:
 
 ```text
-python -B -m unittest discover -s tests
+python -B play.py
 python -B replay_gui.py --game-id random__rule-based__open-001__1
+python -B -m unittest discover -s tests
 ```
 
-The replay viewer uses Tkinter to show a recorded tournament game. Press the
-left and right arrow keys to step backward and forward through the moves.
+`play.py` starts a two-player game in the terminal. Take turns choosing a
+column from 0 to 6.
+
+`replay_gui.py` opens a recorded game in a Tkinter window. Use the left and
+right arrow keys to step through its moves.
 
 ## Where to look next
 
