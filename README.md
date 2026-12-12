@@ -6,8 +6,10 @@ strength, tactical decisions, positions examined, and decision time.
 
 ## Get started
 
-Use Python 3.10 or newer. No third-party packages are required. Run these
-commands from the repository root:
+Use Python 3.10 or newer. No third-party packages are required. On Linux
+or MacOS, Tkinter may not be installed alongside Python, and
+installation will depend on your package manager. Run these commands
+from the repository root:
 
 ```text
 python -B play.py
